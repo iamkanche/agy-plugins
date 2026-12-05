@@ -34,9 +34,27 @@ VALID_NATIVE_TOOLS = {
     "ask_question",
     "invoke_subagent",
     "send_message",
+    "define_subagent",
+    "manage_subagents",
+    "run_workflow",
+    "swarm",
+    "schedule",
+    "search_marketplace",
+    "list_plugin_accounts",
+    "update_focus",
+    "update_steps",
 }
 
 VALID_TRIGGERS = {"always_on", "model_decision", "glob", "manual"}
+
+JSONC_COMMENT_OR_STR_RE = re.compile(r'("(?:\\.|[^"\\])*")|(/\*[\s\S]*?\*/|//[^\n]*)')
+JSONC_TRAILING_COMMA_RE = re.compile(r'("(?:\\.|[^"\\])*")|,(\s*[}\]])')
+
+
+def strip_jsonc(src: str) -> str:
+    """Strip JSONC comments and trailing commas while preserving quoted strings."""
+    no_comments = JSONC_COMMENT_OR_STR_RE.sub(lambda m: m.group(1) if m.group(1) is not None else "", src)
+    return JSONC_TRAILING_COMMA_RE.sub(lambda m: m.group(1) if m.group(1) is not None else m.group(2), no_comments)
 
 
 def parse_frontmatter(text: str) -> tuple[dict[str, object], bool]:
@@ -99,9 +117,9 @@ def validate(repo_root: Path) -> tuple[list[str], list[str], dict[str, int]]:
     if not (plugin_dir / "plugin.json").is_file():
         return [f"plugin.json not found under {plugin_dir}"], warnings, {}
 
-    # 1. plugin.json
+    # 1. plugin.json (parsed as JSONC per Antigravity plugin specification)
     try:
-        manifest = json.loads((plugin_dir / "plugin.json").read_text(encoding="utf-8"))
+        manifest = json.loads(strip_jsonc((plugin_dir / "plugin.json").read_text(encoding="utf-8")))
         unknown = sorted(set(manifest.keys()) - ALLOWED_PLUGIN_KEYS)
         if unknown:
             errors.append(f"plugin.json: unsupported top-level keys {unknown}")

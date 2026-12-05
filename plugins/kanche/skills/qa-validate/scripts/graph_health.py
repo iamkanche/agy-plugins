@@ -44,7 +44,7 @@ def strip_js_comments(src: str) -> str:
 def is_jsonc_file(path: Path) -> bool:
     """Return True for config files that allow JSON with Comments / trailing commas."""
     name = path.name.lower()
-    if name.endswith(".jsonc"):
+    if name.endswith(".jsonc") or name == "plugin.json":
         return True
     if name.startswith(("tsconfig", "jsconfig")) and name.endswith(".json"):
         return True

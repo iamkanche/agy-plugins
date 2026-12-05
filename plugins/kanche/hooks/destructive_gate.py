@@ -204,10 +204,99 @@ def extract_command_substitutions(cmd: str) -> list[str]:
     return subs
 
 
+def _fold_line_continuations(cmd: str) -> str:
+    """Join unescaped backslash-newline continuations outside single-quoted spans."""
+    out: list[str] = []
+    in_sq = False
+    i = 0
+    n = len(cmd)
+    while i < n:
+        ch = cmd[i]
+        if ch == "'":
+            in_sq = not in_sq
+            out.append(ch)
+            i += 1
+            continue
+        if not in_sq and ch == "\\":
+            if i + 1 < n and cmd[i + 1] == "\n":
+                i += 2
+                continue
+            if i + 2 < n and cmd[i + 1] == "\r" and cmd[i + 2] == "\n":
+                i += 3
+                continue
+            if i + 1 < n:
+                out.append(cmd[i : i + 2])
+                i += 2
+                continue
+        out.append(ch)
+        i += 1
+    return "".join(out)
+
+
+def _split_raw_chunks(cmd: str) -> list[str]:
+    """Split shell text into top-level chunks on unquoted &&, ||, ;, or newline while preserving quotes."""
+    chunks: list[str] = []
+    cur: list[str] = []
+    in_sq = False
+    in_dq = False
+    escaped = False
+    paren_depth = 0
+    i = 0
+    n = len(cmd)
+    while i < n:
+        ch = cmd[i]
+        if escaped:
+            cur.append(ch)
+            escaped = False
+            i += 1
+            continue
+        if not in_sq and ch == "\\":
+            cur.append(ch)
+            escaped = True
+            i += 1
+            continue
+        if not in_dq and ch == "'":
+            in_sq = not in_sq
+            cur.append(ch)
+            i += 1
+            continue
+        if not in_sq and ch == '"':
+            in_dq = not in_dq
+            cur.append(ch)
+            i += 1
+            continue
+        if not in_sq and not in_dq:
+            if ch == "(":
+                paren_depth += 1
+            elif ch == ")" and paren_depth > 0:
+                paren_depth -= 1
+            elif paren_depth == 0:
+                if cmd.startswith(("&&", "||"), i):
+                    piece = "".join(cur).strip()
+                    if piece:
+                        chunks.append(piece)
+                    cur = []
+                    i += 2
+                    continue
+                if ch in {";", "\n"}:
+                    piece = "".join(cur).strip()
+                    if piece:
+                        chunks.append(piece)
+                    cur = []
+                    i += 1
+                    continue
+        cur.append(ch)
+        i += 1
+    piece = "".join(cur).strip()
+    if piece:
+        chunks.append(piece)
+    return chunks
+
+
 def split_segments(cmd: str) -> list[list[str]]:
     """Split shell command into token lists per && / || / ; / | / ( / ) / newline segment."""
     segments: list[list[str]] = []
-    for raw_line in cmd.splitlines():
+    for raw_line in _fold_line_continuations(cmd).splitlines():
         if not raw_line.strip():
             continue
         try:
@@ -397,6 +486,20 @@ def unwrap_command_with_cwd(raw_tokens: list[str], cwd: str = "") -> tuple[list[
             if tokens and tokens[0] == "--":
                 tokens.pop(0)
             continue
+        if name == "xargs":
+            tokens.pop(0)
+            xargs_val_flags = {
+                "-I", "-L", "-l", "-n", "-P", "-s", "-d", "-a", "-E", "-e", "-J",
+                "--max-args", "--max-lines", "--max-procs", "--max-chars",
+                "--delimiter", "--arg-file", "--eof", "--replace",
+            }
+            while tokens and tokens[0].startswith("-") and tokens[0] != "--":
+                flag = tokens.pop(0)
+                if flag in xargs_val_flags and tokens:
+                    tokens.pop(0)
+            if tokens and tokens[0] == "--":
+                tokens.pop(0)
+            continue
         if name == "timeout":
             tokens.pop(0)
             while tokens and tokens[0].startswith("-") and tokens[0] != "--":
@@ -419,228 +522,252 @@ def unwrap_command_tokens(raw_tokens: list[str]) -> list[str]:
 
 
 def evaluate_command(cmd: str, cwd: str) -> tuple[str, str | None]:
-    stripped = strip_heredocs(cmd)
-    segments = split_segments(stripped)
+    stripped = _fold_line_continuations(strip_heredocs(cmd))
+    raw_chunks = _split_raw_chunks(stripped)
 
     # Track worst decision: deny > force_ask > allow
     ask_reasons: list[str] = []
 
-    for sub_cmd in extract_command_substitutions(stripped):
-        sub_dec, sub_reason = evaluate_command(sub_cmd, cwd)
-        if sub_dec == "deny":
-            return "deny", sub_reason
-        if sub_dec == "force_ask" and sub_reason:
-            ask_reasons.append(sub_reason)
-
     effective_cwd = cwd
-    for raw_tokens in segments:
-        tokens, seg_cwd = unwrap_command_with_cwd(raw_tokens, effective_cwd)
-        if not tokens:
-            continue
-        prog = Path(tokens[0]).name
+    for chunk in raw_chunks:
+        for sub_cmd in extract_command_substitutions(chunk):
+            sub_dec, sub_reason = evaluate_command(sub_cmd, effective_cwd)
+            if sub_dec == "deny":
+                return "deny", sub_reason
+            if sub_dec == "force_ask" and sub_reason:
+                ask_reasons.append(sub_reason)
 
-        if prog == "cd":
-            cd_target: str | None = None
-            for t in tokens[1:]:
-                if t == "--":
-                    continue
-                if t.startswith("-") and t != "-":
-                    continue
-                cd_target = t
-                break
-            if cd_target == "-":
-                pass
-            elif cd_target is None:
-                effective_cwd = str(Path.home())
-            else:
-                effective_cwd = _resolve_dir(seg_cwd, cd_target)
-            continue
+        for raw_tokens in split_segments(chunk):
+            tokens, seg_cwd = unwrap_command_with_cwd(raw_tokens, effective_cwd)
+            if not tokens:
+                continue
+            prog = Path(tokens[0]).name
 
-        # Skip read/search utilities unless they shouldn't matter
-        if prog in READ_TOOLS:
-            continue
-
-        # Evaluate `eval ...` recursively
-        if prog == "eval" and len(tokens) > 1:
-            eval_args = tokens[2:] if tokens[1] == "--" else tokens[1:]
-            if eval_args:
-                eval_cmd = eval_args[0] if len(eval_args) == 1 else shlex.join(eval_args)
-                ev_dec, ev_reason = evaluate_command(eval_cmd, seg_cwd)
-                if ev_dec == "deny":
-                    return "deny", ev_reason
-                if ev_dec == "force_ask" and ev_reason:
-                    ask_reasons.append(ev_reason)
+            if prog == "cd":
+                cd_target: str | None = None
+                for t in tokens[1:]:
+                    if t == "--":
+                        continue
+                    if t.startswith("-") and t != "-":
+                        continue
+                    cd_target = t
+                    break
+                if cd_target == "-":
+                    pass
+                elif cd_target is None:
+                    effective_cwd = str(Path.home())
+                else:
+                    effective_cwd = _resolve_dir(seg_cwd, cd_target)
                 continue
 
-        # Inspect nested shell invocations like `bash -c -- "git reset --hard"` or `bash <<< "git push --force"`
-        if prog in {"bash", "sh", "zsh", "dash"}:
-            t_idx = 1
-            while t_idx < len(tokens):
-                htok = tokens[t_idx]
-                if htok == "<<<" and t_idx + 1 < len(tokens):
-                    hs_dec, hs_reason = evaluate_command(tokens[t_idx + 1], seg_cwd)
-                    if hs_dec == "deny":
-                        return "deny", hs_reason
-                    if hs_dec == "force_ask" and hs_reason:
-                        ask_reasons.append(hs_reason)
-                    t_idx += 2
-                    continue
-                if htok.startswith("<<<") and len(htok) > 3:
-                    hs_dec, hs_reason = evaluate_command(htok[3:], seg_cwd)
-                    if hs_dec == "deny":
-                        return "deny", hs_reason
-                    if hs_dec == "force_ask" and hs_reason:
-                        ask_reasons.append(hs_reason)
-                t_idx += 1
+            # Skip read/search utilities unless they shouldn't matter
+            if prog in READ_TOOLS:
+                continue
 
-            has_c = False
-            script_idx: int | None = None
-            idx = 1
-            while idx < len(tokens):
-                arg = tokens[idx]
-                if arg == "--":
-                    if has_c and idx + 1 < len(tokens):
-                        script_idx = idx + 1
+            # Evaluate `eval ...` recursively
+            if prog == "eval" and len(tokens) > 1:
+                eval_args = tokens[2:] if tokens[1] == "--" else tokens[1:]
+                if eval_args:
+                    eval_cmd = eval_args[0] if len(eval_args) == 1 else shlex.join(eval_args)
+                    ev_dec, ev_reason = evaluate_command(eval_cmd, seg_cwd)
+                    if ev_dec == "deny":
+                        return "deny", ev_reason
+                    if ev_dec == "force_ask" and ev_reason:
+                        ask_reasons.append(ev_reason)
+                    continue
+
+            # Inspect nested shell invocations like `bash -c -- "git reset --hard"` or `bash <<< "git push --force"`
+            if prog in {"bash", "sh", "zsh", "dash"}:
+                t_idx = 1
+                while t_idx < len(tokens):
+                    htok = tokens[t_idx]
+                    if htok == "<<<" and t_idx + 1 < len(tokens):
+                        hs_dec, hs_reason = evaluate_command(tokens[t_idx + 1], seg_cwd)
+                        if hs_dec == "deny":
+                            return "deny", hs_reason
+                        if hs_dec == "force_ask" and hs_reason:
+                            ask_reasons.append(hs_reason)
+                        t_idx += 2
+                        continue
+                    if htok.startswith("<<<") and len(htok) > 3:
+                        hs_dec, hs_reason = evaluate_command(htok[3:], seg_cwd)
+                        if hs_dec == "deny":
+                            return "deny", hs_reason
+                        if hs_dec == "force_ask" and hs_reason:
+                            ask_reasons.append(hs_reason)
+                    t_idx += 1
+
+                has_c = False
+                script_idx: int | None = None
+                idx = 1
+                while idx < len(tokens):
+                    arg = tokens[idx]
+                    if arg == "--":
+                        if has_c and idx + 1 < len(tokens):
+                            script_idx = idx + 1
+                        break
+                    if arg == "<<<":
+                        idx += 2
+                        continue
+                    if arg.startswith("<<<"):
+                        idx += 1
+                        continue
+                    if arg in {"-o", "+o"} and idx + 1 < len(tokens):
+                        idx += 2
+                        continue
+                    if (arg.startswith("-") or arg.startswith("+")) and arg not in {"-", "+"}:
+                        if arg.startswith("-") and not arg.startswith("--") and "c" in arg[1:]:
+                            has_c = True
+                        idx += 1
+                        continue
+                    if has_c:
+                        script_idx = idx
                     break
-                if arg == "<<<":
-                    idx += 2
-                    continue
-                if arg.startswith("<<<"):
-                    idx += 1
-                    continue
-                if arg in {"-o", "+o"} and idx + 1 < len(tokens):
-                    idx += 2
-                    continue
-                if (arg.startswith("-") or arg.startswith("+")) and arg not in {"-", "+"}:
-                    if arg.startswith("-") and not arg.startswith("--") and "c" in arg[1:]:
-                        has_c = True
-                    idx += 1
-                    continue
-                if has_c:
-                    script_idx = idx
-                break
-            if script_idx is not None:
-                nested_dec, nested_reason = evaluate_command(tokens[script_idx], seg_cwd)
-                if nested_dec == "deny":
-                    return "deny", nested_reason
-                if nested_dec == "force_ask" and nested_reason:
-                    ask_reasons.append(nested_reason)
+                if script_idx is not None:
+                    nested_dec, nested_reason = evaluate_command(tokens[script_idx], seg_cwd)
+                    if nested_dec == "deny":
+                        return "deny", nested_reason
+                    if nested_dec == "force_ask" and nested_reason:
+                        ask_reasons.append(nested_reason)
 
-        joined = " ".join(tokens)
+            joined = " ".join(tokens)
+            is_db_runner = prog in DB_CLI_RUNNERS or bool(re.match(r"^php\d+(?:\.\d+)*$", prog))
 
-        # DB / Schema destructive patterns (scoped to DB/migration/container runners)
-        if prog in DB_CLI_RUNNERS:
-            if re.search(r"\bmigrate:(fresh|reset)\b", joined, re.IGNORECASE):
-                return "deny", "Blocked destructive database reset (migrate:fresh / migrate:reset) per destructive-safety.md."
-            if re.search(r"\bdrop\s+(database|table)\b", joined, re.IGNORECASE):
-                return "deny", "Blocked destructive SQL DROP DATABASE/TABLE command per destructive-safety.md."
+            # DB / Schema destructive patterns (scoped to DB/migration/container runners)
+            if is_db_runner:
+                if re.search(r"\bmigrate:(fresh|reset)\b", joined, re.IGNORECASE):
+                    return "deny", "Blocked destructive database reset (migrate:fresh / migrate:reset) per destructive-safety.md."
+                if re.search(r"\bdrop\s+(database|table)\b", joined, re.IGNORECASE):
+                    return "deny", "Blocked destructive SQL DROP DATABASE/TABLE command per destructive-safety.md."
+                if re.search(r"\btruncate\s+table\b", joined, re.IGNORECASE):
+                    return "deny", "Blocked destructive SQL TRUNCATE TABLE command per destructive-safety.md."
 
-        # Git rules
-        if prog == "git":
-            sub, args, repo_dir = parse_git_command(tokens, seg_cwd)
-            if sub == "push":
-                push_val_opts = {"--repo", "-o", "--push-option", "--receive-pack", "--exec"}
-                short_flags, long_flags, pos_args = parse_git_subargs(args, push_val_opts)
-                has_repo_opt = any(lf == "--repo" or lf.startswith("--repo=") for lf in long_flags)
-                refspecs = pos_args if has_repo_opt else pos_args[1:]
-                is_force = (
-                    "--force" in long_flags
-                    or "--mirror" in long_flags
-                    or any(lf == "--force-with-lease" or lf.startswith("--force-with-lease=") for lf in long_flags)
-                    or "f" in short_flags
-                    or any(r.startswith("+") for r in refspecs)
-                )
-                if is_force:
-                    return "deny", "Blocked force push (--force / -f / --force-with-lease / --mirror / +refspec) per git-hard-rules.md."
-                if "--no-verify" in long_flags:
-                    return "deny", "Blocked git push --no-verify per git-hard-rules.md."
-                branch = current_git_branch(repo_dir)
-                targets_protected = any(
-                    r.lstrip("+").split(":")[-1].removeprefix("refs/heads/") in PROTECTED_BRANCHES
-                    for r in refspecs
-                )
-                is_delete = "--delete" in long_flags or "d" in short_flags or any(r.startswith(":") for r in refspecs)
-                if targets_protected or (branch in PROTECTED_BRANCHES and not is_delete):
-                    return "deny", "Blocked direct push or remote deletion on protected branch per git-hard-rules.md."
-                ask_reasons.append("git push requires explicit human confirmation.")
-            elif sub == "commit":
-                commit_val_opts = {
-                    "-m", "--message", "-F", "--file", "-C", "--reuse-message",
-                    "-c", "--reedit-message", "--fixup", "--squash", "-t", "--template",
-                    "--author", "--date", "--cleanup", "-u", "--untracked-files",
-                    "-S", "--gpg-sign", "--pathspec-from-file",
-                }
-                short_flags, long_flags, _ = parse_git_subargs(args, commit_val_opts)
-                if "--no-verify" in long_flags or "n" in short_flags:
-                    return "deny", "Blocked git commit --no-verify (-n) per git-hard-rules.md."
-                branch = current_git_branch(repo_dir)
-                if branch in PROTECTED_BRANCHES:
-                    return "deny", f"Blocked direct git commit on protected branch '{branch}' per git-hard-rules.md."
-                ask_reasons.append("git commit requires explicit human confirmation.")
-            elif sub == "reset":
-                _, long_flags, _ = parse_git_subargs(args)
-                if "--hard" in long_flags:
-                    return "deny", "Blocked git reset --hard per git-hard-rules.md."
-            elif sub == "stash":
-                _, _, pos_args = parse_git_subargs(args)
-                if pos_args:
-                    if pos_args[0] == "clear":
-                        return "deny", "Blocked git stash clear (bulk discard) per git-stash skill."
-                    if pos_args[0] == "drop":
-                        ask_reasons.append("git stash drop requires explicit human confirmation.")
-            elif sub == "merge":
-                _, long_flags, _ = parse_git_subargs(args, {"-m", "--message", "-F", "--file", "-s", "--strategy", "-X", "--strategy-option", "--cleanup", "-S", "--gpg-sign"})
-                if "--abort" not in long_flags and "--continue" not in long_flags and "--quit" not in long_flags:
-                    ask_reasons.append("git merge mutates branch history and requires explicit human confirmation.")
-            elif sub == "rm":
-                ask_reasons.append("git rm deletes tracked files and requires explicit human confirmation.")
-            elif sub == "rebase":
-                _, long_flags, _ = parse_git_subargs(args, {"--onto", "-s", "--strategy", "-X", "--strategy-option", "--exec", "-x", "--autosquash"})
-                if "--abort" not in long_flags and "--continue" not in long_flags and "--skip" not in long_flags:
-                    ask_reasons.append("git rebase rewrites history and requires explicit human confirmation.")
-            elif sub == "branch":
-                branch_val_opts = {
-                    "-m", "-M", "-c", "-C", "--format", "--sort", "--contains",
-                    "--no-contains", "--merged", "--no-merged", "--points-at",
-                    "--set-upstream-to", "-u",
-                }
-                short_flags, long_flags, _ = parse_git_subargs(args, branch_val_opts)
-                if "--delete" in long_flags or "d" in short_flags or "D" in short_flags:
-                    ask_reasons.append("git branch deletion requires explicit human confirmation.")
-            elif sub == "tag":
-                tag_val_opts = {
-                    "-m", "-F", "-u", "--local-user", "--cleanup", "--format",
-                    "--sort", "--contains", "--no-contains", "--merged", "--no-merged", "--points-at",
-                }
-                short_flags, long_flags, _ = parse_git_subargs(args, tag_val_opts)
-                if "--delete" in long_flags or "d" in short_flags:
-                    ask_reasons.append("git tag deletion requires explicit human confirmation.")
+            # Git rules
+            if prog == "git":
+                sub, args, repo_dir = parse_git_command(tokens, seg_cwd)
+                if sub == "push":
+                    push_val_opts = {"--repo", "-o", "--push-option", "--receive-pack", "--exec"}
+                    short_flags, long_flags, pos_args = parse_git_subargs(args, push_val_opts)
+                    has_repo_opt = any(lf == "--repo" or lf.startswith("--repo=") for lf in long_flags)
+                    refspecs = pos_args if has_repo_opt else pos_args[1:]
+                    is_force = (
+                        "--force" in long_flags
+                        or "--mirror" in long_flags
+                        or any(lf == "--force-with-lease" or lf.startswith("--force-with-lease=") for lf in long_flags)
+                        or "f" in short_flags
+                        or any(r.startswith("+") for r in refspecs)
+                    )
+                    if is_force:
+                        return "deny", "Blocked force push (--force / -f / --force-with-lease / --mirror / +refspec) per git-hard-rules.md."
+                    if "--no-verify" in long_flags:
+                        return "deny", "Blocked git push --no-verify per git-hard-rules.md."
+                    branch = current_git_branch(repo_dir)
+                    targets_protected = any(
+                        r.lstrip("+").split(":")[-1].removeprefix("refs/heads/") in PROTECTED_BRANCHES
+                        for r in refspecs
+                    )
+                    is_delete = "--delete" in long_flags or "d" in short_flags or any(r.startswith(":") for r in refspecs)
+                    if targets_protected or (branch in PROTECTED_BRANCHES and not is_delete):
+                        return "deny", "Blocked direct push or remote deletion on protected branch per git-hard-rules.md."
+                    ask_reasons.append("git push requires explicit human confirmation.")
+                elif sub == "commit":
+                    commit_val_opts = {
+                        "-m", "--message", "-F", "--file", "-C", "--reuse-message",
+                        "-c", "--reedit-message", "--fixup", "--squash", "-t", "--template",
+                        "--author", "--date", "--cleanup", "-u", "--untracked-files",
+                        "-S", "--gpg-sign", "--pathspec-from-file",
+                    }
+                    short_flags, long_flags, _ = parse_git_subargs(args, commit_val_opts)
+                    if "--no-verify" in long_flags or "n" in short_flags:
+                        return "deny", "Blocked git commit --no-verify (-n) per git-hard-rules.md."
+                    branch = current_git_branch(repo_dir)
+                    if branch in PROTECTED_BRANCHES:
+                        return "deny", f"Blocked direct git commit on protected branch '{branch}' per git-hard-rules.md."
+                    ask_reasons.append("git commit requires explicit human confirmation.")
+                elif sub == "reset":
+                    _, long_flags, _ = parse_git_subargs(args)
+                    if "--hard" in long_flags:
+                        return "deny", "Blocked git reset --hard per git-hard-rules.md."
+                elif sub == "clean":
+                    short_flags, long_flags, _ = parse_git_subargs(args, {"-e", "--exclude"})
+                    is_dry_run = "n" in short_flags or "--dry-run" in long_flags
+                    is_force = "f" in short_flags or "--force" in long_flags
+                    if is_force and not is_dry_run:
+                        ask_reasons.append("git clean -f permanently deletes untracked files and requires explicit human confirmation.")
+                elif sub == "stash":
+                    _, _, pos_args = parse_git_subargs(args)
+                    if pos_args:
+                        if pos_args[0] == "clear":
+                            return "deny", "Blocked git stash clear (bulk discard) per git-stash skill."
+                        if pos_args[0] == "drop":
+                            ask_reasons.append("git stash drop requires explicit human confirmation.")
+                elif sub == "merge":
+                    _, long_flags, _ = parse_git_subargs(args, {"-m", "--message", "-F", "--file", "-s", "--strategy", "-X", "--strategy-option", "--cleanup", "-S", "--gpg-sign"})
+                    if "--abort" not in long_flags and "--continue" not in long_flags and "--quit" not in long_flags:
+                        ask_reasons.append("git merge mutates branch history and requires explicit human confirmation.")
+                elif sub == "rm":
+                    ask_reasons.append("git rm deletes tracked files and requires explicit human confirmation.")
+                elif sub == "rebase":
+                    _, long_flags, _ = parse_git_subargs(args, {"--onto", "-s", "--strategy", "-X", "--strategy-option", "--exec", "-x", "--autosquash"})
+                    if "--abort" not in long_flags and "--continue" not in long_flags and "--skip" not in long_flags:
+                        ask_reasons.append("git rebase rewrites history and requires explicit human confirmation.")
+                elif sub == "branch":
+                    branch_val_opts = {
+                        "-m", "-M", "-c", "-C", "--format", "--sort", "--contains",
+                        "--no-contains", "--merged", "--no-merged", "--points-at",
+                        "--set-upstream-to", "-u",
+                    }
+                    short_flags, long_flags, _ = parse_git_subargs(args, branch_val_opts)
+                    if "--delete" in long_flags or "d" in short_flags or "D" in short_flags:
+                        ask_reasons.append("git branch deletion requires explicit human confirmation.")
+                elif sub == "tag":
+                    tag_val_opts = {
+                        "-m", "-F", "-u", "--local-user", "--cleanup", "--format",
+                        "--sort", "--contains", "--no-contains", "--merged", "--no-merged", "--points-at",
+                    }
+                    short_flags, long_flags, _ = parse_git_subargs(args, tag_val_opts)
+                    if "--delete" in long_flags or "d" in short_flags:
+                        ask_reasons.append("git tag deletion requires explicit human confirmation.")
 
-        # GitHub CLI rules
-        elif prog == "gh" and len(tokens) >= 3 and tokens[1] == "pr" and tokens[2] == "merge":
-            ask_reasons.append("gh pr merge requires explicit human confirmation.")
+            # GitHub CLI rules
+            elif prog == "gh" and len(tokens) >= 3 and tokens[1] == "pr" and tokens[2] == "merge":
+                ask_reasons.append("gh pr merge requires explicit human confirmation.")
 
-        # Recursive rm rules
-        elif prog == "rm":
-            short_flags: list[str] = []
-            long_flags: list[str] = []
-            targets: list[str] = []
-            after_sep = False
-            for t in tokens[1:]:
-                if after_sep:
-                    targets.append(t)
-                elif t == "--":
-                    after_sep = True
-                elif t.startswith("--"):
-                    long_flags.append(t)
-                elif t.startswith("-") and t != "-":
-                    short_flags.append(t[1:])
-                else:
-                    targets.append(t)
-            has_r = any("r" in sf.lower() for sf in short_flags) or "--recursive" in long_flags
-            if has_r:
+            # find -delete / -exec rules
+            elif prog == "find":
+                if "-delete" in tokens[1:]:
+                    ask_reasons.append("find -delete removes files and requires explicit human confirmation.")
+                f_idx = 1
+                while f_idx < len(tokens):
+                    if tokens[f_idx] in {"-exec", "-execdir", "-ok", "-okdir"}:
+                        exec_toks: list[str] = []
+                        f_idx += 1
+                        while f_idx < len(tokens) and tokens[f_idx] not in {";", "+"}:
+                            exec_toks.append(tokens[f_idx])
+                            f_idx += 1
+                        if exec_toks:
+                            ex_dec, ex_reason = evaluate_command(shlex.join(exec_toks), seg_cwd)
+                            if ex_dec == "deny":
+                                return "deny", ex_reason
+                            if ex_dec == "force_ask" and ex_reason:
+                                ask_reasons.append(ex_reason)
+                    f_idx += 1
+
+            # rm rules (both recursive and non-recursive outside safe prefixes)
+            elif prog == "rm":
+                targets: list[str] = []
+                after_sep = False
+                for t in tokens[1:]:
+                    if after_sep:
+                        targets.append(t)
+                    elif t == "--":
+                        after_sep = True
+                    elif t.startswith("-") and t != "-":
+                        continue
+                    else:
+                        targets.append(t)
                 if not targets or not all(is_safe_rm_target(t) for t in targets):
-                    ask_reasons.append("Recursive rm outside /tmp/<subpath> or graphify-out/.graphify_* requires explicit human confirmation.")
+                    ask_reasons.append("rm outside /tmp/<subpath> or graphify-out/.graphify_* requires explicit human confirmation.")
 
     if ask_reasons:
         return "force_ask", " ".join(dict.fromkeys(ask_reasons))
