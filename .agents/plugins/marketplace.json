@@ -2,6 +2,11 @@
   "name": "agy-plugins",
   "owner": { "name": "iamkanche" },
   "plugins": [
-    { "name": "kanche", "source": "github:iamkanche/agy-plugins//plugins/kanche" }
+    { "name": "kanche-governance", "source": "github:iamkanche/agy-plugins//plugins/kanche-governance" },
+    { "name": "kanche-git", "source": "github:iamkanche/agy-plugins//plugins/kanche-git" },
+    { "name": "kanche-gh", "source": "github:iamkanche/agy-plugins//plugins/kanche-gh" },
+    { "name": "kanche-gew", "source": "github:iamkanche/agy-plugins//plugins/kanche-gew" },
+    { "name": "kanche-dev-qa", "source": "github:iamkanche/agy-plugins//plugins/kanche-dev-qa" },
+    { "name": "kanche-sre-cloud", "source": "github:iamkanche/agy-plugins//plugins/kanche-sre-cloud" }
   ]
 }

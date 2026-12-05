@@ -1,0 +1,18 @@
+{
+  "name": "kanche-gew",
+  "displayName": "Kanche Graph Engineering Workflow (GEW)",
+  "version": "1.0.0",
+  "description": "10-phase Graph Engineering Workflow (P0-P9), parallel team-swarm DAG orchestration, Scrum PBIs, adversarial design grilling, ADRs, API contracts, and Stitch UI specifications.",
+  "logo": "assets/logo.svg",
+  "homepage": "https://iamkanche.github.io/agy-plugins/",
+  "repository": "https://github.com/iamkanche/agy-plugins",
+  "author": {
+    "name": "iamkanche",
+    "url": "https://github.com/iamkanche"
+  },
+  "suggestedPrompts": [
+    "Bootstrap graph-grounded steering guidelines with /kanche-gew:graph-init",
+    "Drive a feature through P0-P9 using /kanche-gew:graph-run",
+    "Design an OpenAPI/TypeScript contract delta with /kanche-gew:api-contract"
+  ]
+}

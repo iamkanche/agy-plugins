@@ -934,7 +934,7 @@
                     </li>
                     <li class="meta-item">
                         <span class="meta-label">Config Location</span>
-                        <span class="meta-val" style="font-family: monospace; font-size: 0.8rem; word-break: break-all;">.agents/plugins/marketplace.json</span>
+                        <span class="meta-val" style="font-family: monospace; font-size: 0.8rem; word-break: break-all;">.agents/plugins.json</span>
                     </li>
                 </ul>
             </div>
@@ -980,95 +980,96 @@
 
     <script>
         const gitCommands = [
-            { name: "/kanche:git-commit", desc: "Commit staged work with a Conventional Commits message, gated behind explicit confirmation.", gated: true, path: "plugins/kanche/skills/git-commit/SKILL.md" },
-            { name: "/kanche:git-branch-create", desc: "Create and switch to a new feature branch from the up-to-date remote default branch.", gated: false, path: "plugins/kanche/skills/git-branch-create/SKILL.md" },
-            { name: "/kanche:git-branch-delete", desc: "Delete a git branch locally and/or on origin remote, refusing protected branches.", gated: true, path: "plugins/kanche/skills/git-branch-delete/SKILL.md" },
-            { name: "/kanche:git-tag-create", desc: "Create an annotated tag at HEAD and push it to origin remote.", gated: true, path: "plugins/kanche/skills/git-tag-create/SKILL.md" },
-            { name: "/kanche:git-tag-delete", desc: "Delete a local and/or remote tag securely, gated by explicit confirmation.", gated: true, path: "plugins/kanche/skills/git-tag-delete/SKILL.md" },
-            { name: "/kanche:git-tag-push", desc: "Push local tags to the remote origin, gated behind explicit confirmation.", gated: true, path: "plugins/kanche/skills/git-tag-push/SKILL.md" },
-            { name: "/kanche:git-fetch", desc: "Fetch branches and tags from origin, updating remote-tracking branches. Read-only.", gated: false, path: "plugins/kanche/skills/git-fetch/SKILL.md" },
-            { name: "/kanche:git-pull", desc: "Integrate changes from upstream (fast-forward or gated rebase), updating remote tracking first.", gated: true, path: "plugins/kanche/skills/git-pull/SKILL.md" },
-            { name: "/kanche:git-push", desc: "Push the current feature branch to origin remote, setting upstream tracking.", gated: true, path: "plugins/kanche/skills/git-push/SKILL.md" },
-            { name: "/kanche:git-stash", desc: "Save, restore, list, or discard uncommitted changes with git stash (drop is gated).", gated: true, path: "plugins/kanche/skills/git-stash/SKILL.md" },
-            { name: "/kanche:git-status", desc: "Show the working-tree state, ahead/behind counts, and recent commits. Read-only.", gated: false, path: "plugins/kanche/skills/git-status/SKILL.md" },
-            { name: "/kanche:git-rebase", desc: "Rebase the current branch onto a target branch, gated by confirmation.", gated: true, path: "plugins/kanche/skills/git-rebase/SKILL.md" },
-            { name: "/kanche:git-switch", desc: "Switch the working tree to a different branch, fetching first to resolve tracking.", gated: false, path: "plugins/kanche/skills/git-switch/SKILL.md" }
+            { name: "/kanche-git:commit", desc: "Commit staged work with a Conventional Commits message, gated behind explicit confirmation.", gated: true, path: "plugins/kanche-git/skills/commit/SKILL.md" },
+            { name: "/kanche-git:branch-create", desc: "Create and switch to a new feature branch from the up-to-date remote default branch.", gated: false, path: "plugins/kanche-git/skills/branch-create/SKILL.md" },
+            { name: "/kanche-git:branch-delete", desc: "Delete a git branch locally and/or on origin remote, refusing protected branches.", gated: true, path: "plugins/kanche-git/skills/branch-delete/SKILL.md" },
+            { name: "/kanche-git:tag-create", desc: "Create an annotated tag at HEAD and push it to origin remote.", gated: true, path: "plugins/kanche-git/skills/tag-create/SKILL.md" },
+            { name: "/kanche-git:tag-delete", desc: "Delete a local and/or remote tag securely, gated by explicit confirmation.", gated: true, path: "plugins/kanche-git/skills/tag-delete/SKILL.md" },
+            { name: "/kanche-git:tag-push", desc: "Push local tags to the remote origin, gated behind explicit confirmation.", gated: true, path: "plugins/kanche-git/skills/tag-push/SKILL.md" },
+            { name: "/kanche-git:fetch", desc: "Fetch branches and tags from origin, updating remote-tracking branches. Read-only.", gated: false, path: "plugins/kanche-git/skills/fetch/SKILL.md" },
+            { name: "/kanche-git:pull", desc: "Integrate changes from upstream (fast-forward or gated rebase), updating remote tracking first.", gated: true, path: "plugins/kanche-git/skills/pull/SKILL.md" },
+            { name: "/kanche-git:push", desc: "Push the current feature branch to origin remote, setting upstream tracking.", gated: true, path: "plugins/kanche-git/skills/push/SKILL.md" },
+            { name: "/kanche-git:stash", desc: "Save, restore, list, or discard uncommitted changes with git stash (drop is gated).", gated: true, path: "plugins/kanche-git/skills/stash/SKILL.md" },
+            { name: "/kanche-git:status", desc: "Show the working-tree state, ahead/behind counts, and recent commits. Read-only.", gated: false, path: "plugins/kanche-git/skills/status/SKILL.md" },
+            { name: "/kanche-git:rebase", desc: "Rebase the current branch onto a target branch, gated by confirmation.", gated: true, path: "plugins/kanche-git/skills/rebase/SKILL.md" },
+            { name: "/kanche-git:switch", desc: "Switch the working tree to a different branch, fetching first to resolve tracking.", gated: false, path: "plugins/kanche-git/skills/switch/SKILL.md" }
         ];
 
         const ghCommands = [
-            { name: "/kanche:gh-cli-pr-create", desc: "Push branch and open a pull request on GitHub, with auto-assignee support.", gated: true, path: "plugins/kanche/skills/gh-cli-pr-create/SKILL.md" },
-            { name: "/kanche:gh-cli-pr-list", desc: "List the repository's open pull requests and display current branch PR context. Read-only.", gated: false, path: "plugins/kanche/skills/gh-cli-pr-list/SKILL.md" },
-            { name: "/kanche:gh-cli-pr-review", desc: "Review a pull request diff against rules, optionally export review.json, and submit inline comments.", gated: true, path: "plugins/kanche/skills/gh-cli-pr-review/SKILL.md" },
-            { name: "/kanche:gh-cli-pr-approve", desc: "Approve a pull request on GitHub, strictly preventing self-approval checks.", gated: true, path: "plugins/kanche/skills/gh-cli-pr-approve/SKILL.md" },
-            { name: "/kanche:gh-cli-pr-respond", desc: "Triage PR reviews comments, apply fixes locally, push, and submit replies in-thread.", gated: true, path: "plugins/kanche/skills/gh-cli-pr-respond/SKILL.md" },
-            { name: "/kanche:gh-cli-pr-merge", desc: "Merge a pull request on GitHub, with deleting the branch enabled by default.", gated: true, path: "plugins/kanche/skills/gh-cli-pr-merge/SKILL.md" },
-            { name: "/kanche:gh-cli-issue", desc: "Sync local Scrum PBIs (.docs/backlog/{domain}/PBI-*.md) with GitHub Issues via gh CLI.", gated: true, path: "plugins/kanche/skills/gh-cli-issue/SKILL.md" },
-            { name: "/kanche:gh-cli-ci", desc: "Inspect GitHub Actions PR checks and failed workflow logs via gh CLI. Read-only.", gated: false, path: "plugins/kanche/skills/gh-cli-ci/SKILL.md" }
+            { name: "/kanche-gh:pr-create", desc: "Push branch and open a pull request on GitHub, with auto-assignee support.", gated: true, path: "plugins/kanche-gh/skills/pr-create/SKILL.md" },
+            { name: "/kanche-gh:pr-list", desc: "List the repository's open pull requests and display current branch PR context. Read-only.", gated: false, path: "plugins/kanche-gh/skills/pr-list/SKILL.md" },
+            { name: "/kanche-gh:pr-review", desc: "Review a pull request diff against rules, optionally export review.json, and submit inline comments.", gated: true, path: "plugins/kanche-gh/skills/pr-review/SKILL.md" },
+            { name: "/kanche-gh:pr-approve", desc: "Approve a pull request on GitHub, strictly preventing self-approval checks.", gated: true, path: "plugins/kanche-gh/skills/pr-approve/SKILL.md" },
+            { name: "/kanche-gh:pr-respond", desc: "Triage PR reviews comments, apply fixes locally, push, and submit replies in-thread.", gated: true, path: "plugins/kanche-gh/skills/pr-respond/SKILL.md" },
+            { name: "/kanche-gh:pr-merge", desc: "Merge a pull request on GitHub, with deleting the branch enabled by default.", gated: true, path: "plugins/kanche-gh/skills/pr-merge/SKILL.md" },
+            { name: "/kanche-gh:issue", desc: "Sync local Scrum PBIs (.docs/backlog/{domain}/PBI-*.md) with GitHub Issues via gh CLI.", gated: true, path: "plugins/kanche-gh/skills/issue/SKILL.md" },
+            { name: "/kanche-gh:ci", desc: "Inspect GitHub Actions PR checks and failed workflow logs via gh CLI. Read-only.", gated: false, path: "plugins/kanche-gh/skills/ci/SKILL.md" },
+            { name: "/kanche-gh:release-notes", desc: "Generate structured Conventional Changelog release notes from commits since the latest tag.", gated: false, path: "plugins/kanche-gh/skills/release-notes/SKILL.md" }
         ];
 
         const graphCommands = [
-            { name: "/kanche:graph-run", desc: "Drive a feature work item through the 10-phase Graph Engineering Workflow (P0 to P9).", gated: false, path: "plugins/kanche/skills/graph-run/SKILL.md", theme: "amber" },
-            { name: "/kanche:graph-continue", desc: "Resume the Graph Engineering Workflow at the phase inferred from on-disk graph state.", gated: false, path: "plugins/kanche/skills/graph-continue/SKILL.md", theme: "amber" },
-            { name: "/kanche:graph-steering", desc: "Analyze the repository using Knowledge Graph extraction to produce steering guidelines.", gated: false, path: "plugins/kanche/skills/graph-steering/SKILL.md", theme: "amber" },
-            { name: "/kanche:graph-sync", desc: "Sync development logs and specifications to main product directory and update repository knowledge graph.", gated: true, path: "plugins/kanche/skills/graph-sync/SKILL.md", theme: "amber" },
-            { name: "/kanche:graph-init", desc: "Bootstrap graph-grounded steering guidelines for this repository.", gated: false, path: "plugins/kanche/skills/graph-init/SKILL.md", theme: "amber" },
-            { name: "/kanche:graph-init-update", desc: "Re-analyze this repository using Knowledge Graph extraction and refresh guidelines.", gated: false, path: "plugins/kanche/skills/graph-init-update/SKILL.md", theme: "amber" },
-            { name: "/kanche:team-swarm", desc: "Orchestrate parallel kanche specialists across DAG tiers using native swarm or Python run_workflow.", gated: false, path: "plugins/kanche/skills/team-swarm/SKILL.md", theme: "amber" }
-        ];
-
-        const sddCommands = [
-            { name: "/kanche:sdd-run", desc: "[Compatibility Forwarder] Seamlessly forwards to /kanche:graph-run for Graph Engineering execution.", gated: false, path: "plugins/kanche/skills/sdd-run/SKILL.md", theme: "amber" },
-            { name: "/kanche:sdd-steering", desc: "[Compatibility Forwarder] Seamlessly forwards to /kanche:graph-steering.", gated: false, path: "plugins/kanche/skills/sdd-steering/SKILL.md", theme: "amber" },
-            { name: "/kanche:sdd-sync", desc: "[Compatibility Forwarder] Seamlessly forwards to /kanche:graph-sync.", gated: true, path: "plugins/kanche/skills/sdd-sync/SKILL.md", theme: "amber" },
-            { name: "/kanche:sdd-init", desc: "[Compatibility Forwarder] Seamlessly forwards to /kanche:graph-init.", gated: false, path: "plugins/kanche/skills/sdd-init/SKILL.md", theme: "amber" },
-            { name: "/kanche:sdd-init-update", desc: "[Compatibility Forwarder] Seamlessly forwards to /kanche:graph-init-update.", gated: false, path: "plugins/kanche/skills/sdd-init-update/SKILL.md", theme: "amber" },
-            { name: "/kanche:sdd-continue", desc: "[Compatibility Forwarder] Seamlessly forwards to /kanche:graph-continue.", gated: false, path: "plugins/kanche/skills/sdd-continue/SKILL.md", theme: "amber" }
+            { name: "/kanche-gew:graph-run", desc: "Drive a feature work item through the 10-phase Graph Engineering Workflow (P0 to P9).", gated: false, path: "plugins/kanche-gew/skills/graph-run/SKILL.md", theme: "amber" },
+            { name: "/kanche-gew:graph-continue", desc: "Resume the Graph Engineering Workflow at the phase inferred from on-disk graph state.", gated: false, path: "plugins/kanche-gew/skills/graph-continue/SKILL.md", theme: "amber" },
+            { name: "/kanche-gew:graph-steering", desc: "Analyze the repository using Knowledge Graph extraction to produce steering guidelines.", gated: false, path: "plugins/kanche-gew/skills/graph-steering/SKILL.md", theme: "amber" },
+            { name: "/kanche-gew:graph-sync", desc: "Sync development logs and specifications to main product directory and update repository knowledge graph.", gated: true, path: "plugins/kanche-gew/skills/graph-sync/SKILL.md", theme: "amber" },
+            { name: "/kanche-gew:graph-init", desc: "Bootstrap graph-grounded steering guidelines for this repository.", gated: false, path: "plugins/kanche-gew/skills/graph-init/SKILL.md", theme: "amber" },
+            { name: "/kanche-gew:graph-init-update", desc: "Re-analyze this repository using Knowledge Graph extraction and refresh guidelines.", gated: false, path: "plugins/kanche-gew/skills/graph-init-update/SKILL.md", theme: "amber" },
+            { name: "/kanche-gew:team-swarm", desc: "Orchestrate parallel kanche specialists across DAG tiers using native swarm or Python run_workflow.", gated: false, path: "plugins/kanche-gew/skills/team-swarm/SKILL.md", theme: "amber" }
         ];
 
         const designCommands = [
-            { name: "/kanche:design-grill", desc: "Adversarially probe feature requests to extract ambiguities and rank clarifying questions. Delegates to @analyst.", gated: false, path: "plugins/kanche/skills/design-grill/SKILL.md" },
-            { name: "/kanche:design-specs", desc: "Draft functional specifications documenting target criteria. Delegates to @analyst.", gated: false, path: "plugins/kanche/skills/design-specs/SKILL.md" },
-            { name: "/kanche:design-specs-review", desc: "Perform review on specs draft, returning a GO/NO-GO verdict. Delegates to @analyst.", gated: false, path: "plugins/kanche/skills/design-specs-review/SKILL.md" },
-            { name: "/kanche:design-init", desc: "Draft system architecture design specifications including component details and schemas. Delegates to @architect.", gated: false, path: "plugins/kanche/skills/design-init/SKILL.md" },
-            { name: "/kanche:design-review", desc: "Perform review on design documents, returning a GO/NO-GO verdict. Delegates to @architect.", gated: false, path: "plugins/kanche/skills/design-review/SKILL.md" },
-            { name: "/kanche:ui-design-stitch", desc: "Generate visual UI screens, variants, and design systems via StitchMCP. Delegates to @designer.", gated: false, path: "plugins/kanche/skills/ui-design-stitch/SKILL.md" },
-            { name: "/kanche:design-adr", desc: "Generate numbered Architecture Decision Records (ADRs) documenting context, options, and trade-offs. Delegates to @architect.", gated: false, path: "plugins/kanche/skills/design-adr/SKILL.md" }
+            { name: "/kanche-gew:design-grill", desc: "Adversarially probe feature requests to extract ambiguities and rank clarifying questions. Delegates to @analyst.", gated: false, path: "plugins/kanche-gew/skills/design-grill/SKILL.md" },
+            { name: "/kanche-gew:design-specs", desc: "Draft functional specifications documenting target criteria. Delegates to @analyst.", gated: false, path: "plugins/kanche-gew/skills/design-specs/SKILL.md" },
+            { name: "/kanche-gew:design-specs-review", desc: "Perform review on specs draft, returning a GO/NO-GO verdict. Delegates to @analyst.", gated: false, path: "plugins/kanche-gew/skills/design-specs-review/SKILL.md" },
+            { name: "/kanche-gew:design-init", desc: "Draft system architecture design specifications including component details and schemas. Delegates to @architect.", gated: false, path: "plugins/kanche-gew/skills/design-init/SKILL.md" },
+            { name: "/kanche-gew:design-review", desc: "Perform review on design documents, returning a GO/NO-GO verdict. Delegates to @architect.", gated: false, path: "plugins/kanche-gew/skills/design-review/SKILL.md" },
+            { name: "/kanche-gew:ui-design-stitch", desc: "Generate visual UI screens, variants, and design systems via StitchMCP. Delegates to @designer.", gated: false, path: "plugins/kanche-gew/skills/ui-design-stitch/SKILL.md" },
+            { name: "/kanche-gew:design-adr", desc: "Generate numbered Architecture Decision Records (ADRs) documenting context, options, and trade-offs. Delegates to @architect.", gated: false, path: "plugins/kanche-gew/skills/design-adr/SKILL.md" },
+            { name: "/kanche-gew:api-contract", desc: "Design and validate OpenAPI, JSON-RPC, or TypeScript API contract deltas in api-diff.md.", gated: false, path: "plugins/kanche-gew/skills/api-contract/SKILL.md" }
         ];
 
         const qaCommands = [
-            { name: "/kanche:qa-validate", desc: "Run AST graph health diagnostics, linters, compilers, test suites, and Playwright MCP checks. Delegates to @validator.", gated: false, path: "plugins/kanche/skills/qa-validate/SKILL.md" },
-            { name: "/kanche:qa-test-plan", desc: "Generate comprehensive test plan matrices, edge-case scenarios, and test case specs. Delegates to @tester.", gated: false, path: "plugins/kanche/skills/qa-test-plan/SKILL.md" },
-            { name: "/kanche:qa-review", desc: "Perform review on implementation code modifications diff before staging. Delegates to @validator.", gated: false, path: "plugins/kanche/skills/qa-review/SKILL.md" },
-            { name: "/kanche:code-review", desc: "Perform deep static and functional code review on changed or staged files with optional auto-fix.", gated: false, path: "plugins/kanche/skills/code-review/SKILL.md" },
-            { name: "/kanche:security-scan", desc: "Scan codebase for secrets, dependency vulnerabilities, exposed credentials, and security anti-patterns.", gated: false, path: "plugins/kanche/skills/security-scan/SKILL.md" },
-            { name: "/kanche:test-data", desc: "Infer schemas from TS types, models, or OpenAPI to generate deterministic mock fixtures and test pattern tables.", gated: false, path: "plugins/kanche/skills/test-data/SKILL.md" },
-            { name: "/kanche:plugin-validate", desc: "Validate Antigravity plugin manifests, agents/*.md, rules triggers, hooks.json, skills, and catalog parity.", gated: false, path: "plugins/kanche/skills/plugin-validate/SKILL.md" }
+            { name: "/kanche-dev-qa:qa-validate", desc: "Run AST graph health diagnostics, linters, compilers, test suites, and Playwright MCP checks. Delegates to @validator.", gated: false, path: "plugins/kanche-dev-qa/skills/qa-validate/SKILL.md" },
+            { name: "/kanche-dev-qa:qa-test-plan", desc: "Generate comprehensive test plan matrices, edge-case scenarios, and test case specs. Delegates to @tester.", gated: false, path: "plugins/kanche-dev-qa/skills/qa-test-plan/SKILL.md" },
+            { name: "/kanche-dev-qa:qa-review", desc: "Perform review on implementation code modifications diff before staging. Delegates to @validator.", gated: false, path: "plugins/kanche-dev-qa/skills/qa-review/SKILL.md" },
+            { name: "/kanche-dev-qa:code-review", desc: "Perform deep static and functional code review on changed or staged files with optional auto-fix.", gated: false, path: "plugins/kanche-dev-qa/skills/code-review/SKILL.md" },
+            { name: "/kanche-governance:security-scan", desc: "Scan codebase for secrets, dependency vulnerabilities, exposed credentials, and security anti-patterns.", gated: false, path: "plugins/kanche-governance/skills/security-scan/SKILL.md" },
+            { name: "/kanche-dev-qa:test-data", desc: "Infer schemas from TS types, models, or OpenAPI to generate deterministic mock fixtures and test pattern tables.", gated: false, path: "plugins/kanche-dev-qa/skills/test-data/SKILL.md" },
+            { name: "/kanche-governance:plugin-validate", desc: "Validate Antigravity plugin manifests, agents/*.md, rules triggers, hooks.json, skills, and catalog parity.", gated: false, path: "plugins/kanche-governance/skills/plugin-validate/SKILL.md" },
+            { name: "/kanche-governance:sbom-audit", desc: "Audit dependency manifests and lockfiles for integrity, insecure sources, and vulnerability hygiene.", gated: false, path: "plugins/kanche-governance/skills/sbom-audit/SKILL.md" },
+            { name: "/kanche-governance:compliance-check", desc: "Verify enterprise security, SBOM hygiene, token caps, and plugin governance compliance.", gated: false, path: "plugins/kanche-governance/skills/compliance-check/SKILL.md" },
+            { name: "/kanche-governance:audit-log", desc: "Query and summarize scrubbed PreToolUse hook decisions from ${PLUGIN_DATA}/audit.jsonl.", gated: false, path: "plugins/kanche-governance/skills/audit-log/SKILL.md" }
         ];
 
         const plannerCommands = [
-            { name: "/kanche:planner-tasks", desc: "Formulate task checklist lists representing discrete files to edit and test plan commands. Delegates to @planner.", gated: false, path: "plugins/kanche/skills/planner-tasks/SKILL.md" },
-            { name: "/kanche:planner-review", desc: "Perform review on tasks checklist layout, returning a GO/NO-GO verdict. Delegates to @planner.", gated: false, path: "plugins/kanche/skills/planner-review/SKILL.md" }
+            { name: "/kanche-gew:planner-tasks", desc: "Formulate task checklist lists representing discrete files to edit and test plan commands. Delegates to @planner.", gated: false, path: "plugins/kanche-gew/skills/planner-tasks/SKILL.md" },
+            { name: "/kanche-gew:planner-review", desc: "Perform review on tasks checklist layout, returning a GO/NO-GO verdict. Delegates to @planner.", gated: false, path: "plugins/kanche-gew/skills/planner-review/SKILL.md" }
         ];
 
         const devCommands = [
-            { name: "/kanche:code-implement", desc: "Incrementally apply codebase modifications according to task checklist. Delegates to @coder.", gated: false, path: "plugins/kanche/skills/code-implement/SKILL.md" },
-            { name: "/kanche:code-simplify", desc: "Audit modified code for DRY, YAGNI, dead code, and complexity reductions with optional --auto-apply.", gated: false, path: "plugins/kanche/skills/code-simplify/SKILL.md" },
-            { name: "/kanche:debug-rca", desc: "Perform autonomous root cause analysis on stack traces, failing tests, and logs via @debugger.", gated: false, path: "plugins/kanche/skills/debug-rca/SKILL.md" },
-            { name: "/kanche:db-migrate", desc: "Verify database migrations against db-diff.md, check rollback reversibility, and gate destructive resets.", gated: true, path: "plugins/kanche/skills/db-migrate/SKILL.md" }
+            { name: "/kanche-dev-qa:code-implement", desc: "Incrementally apply codebase modifications according to task checklist. Delegates to @coder.", gated: false, path: "plugins/kanche-dev-qa/skills/code-implement/SKILL.md" },
+            { name: "/kanche-dev-qa:code-simplify", desc: "Audit modified code for DRY, YAGNI, dead code, and complexity reductions with optional --auto-apply.", gated: false, path: "plugins/kanche-dev-qa/skills/code-simplify/SKILL.md" },
+            { name: "/kanche-dev-qa:debug-rca", desc: "Perform autonomous root cause analysis on stack traces, failing tests, and logs via @debugger.", gated: false, path: "plugins/kanche-dev-qa/skills/debug-rca/SKILL.md" },
+            { name: "/kanche-dev-qa:db-migrate", desc: "Verify database migrations against db-diff.md, check rollback reversibility, and gate destructive resets.", gated: true, path: "plugins/kanche-dev-qa/skills/db-migrate/SKILL.md" },
+            { name: "/kanche-dev-qa:perf-benchmark", desc: "Profile hot paths, N+1 queries, bundle sizes, and Web Vitals with repeatable measurements.", gated: false, path: "plugins/kanche-dev-qa/skills/perf-benchmark/SKILL.md" }
+        ];
+
+        const sreCommands = [
+            { name: "/kanche-sre-cloud:incident-response", desc: "Triage production incidents, correlate logs/deploys, gate rollbacks, and draft blameless postmortems.", gated: true, path: "plugins/kanche-sre-cloud/skills/incident-response/SKILL.md", theme: "rose" },
+            { name: "/kanche-sre-cloud:iac-review", desc: "Audit Terraform, Kubernetes manifests, Dockerfiles, and cloud configs for security and FinOps.", gated: false, path: "plugins/kanche-sre-cloud/skills/iac-review/SKILL.md", theme: "rose" }
         ];
 
         const scrumCommands = [
-            { name: "/kanche:scrum-pbi-create", desc: "Create standardized Product Backlog Items (PBI) with user stories, acceptance criteria, priority, and story points.", gated: false, path: "plugins/kanche/skills/scrum-pbi-create/SKILL.md" }
+            { name: "/kanche-gew:scrum-pbi-create", desc: "Create standardized Product Backlog Items (PBI) with user stories, acceptance criteria, priority, and story points.", gated: false, path: "plugins/kanche-gew/skills/scrum-pbi-create/SKILL.md" }
         ];
 
         const tokenCommands = [
-            { name: "/kanche:token-optimize", desc: "Audit, distill, and compress prompts, skills, and agent instructions for maximum context efficiency and token savings.", gated: false, path: "plugins/kanche/skills/token-optimize/SKILL.md" }
+            { name: "/kanche-governance:token-optimize", desc: "Audit, distill, and compress prompts, skills, and agent instructions for maximum context efficiency and token savings.", gated: false, path: "plugins/kanche-governance/skills/token-optimize/SKILL.md" }
         ];
 
         gitCommands.forEach(c => { c.theme = "cyan"; });
         ghCommands.forEach(c => { c.theme = "purple"; });
-        sddCommands.forEach(c => c.theme = "amber");
-        designCommands.forEach(c => c.theme = "pink");
+                designCommands.forEach(c => c.theme = "pink");
         qaCommands.forEach(c => c.theme = "emerald");
         plannerCommands.forEach(c => c.theme = "indigo");
         devCommands.forEach(c => c.theme = "teal");
@@ -1081,8 +1082,8 @@
                 handle: "@token-optimizer",
                 desc: "Specialized subagent enforcing token efficiency, short and direct bullet-formatted responses, prompt distillation, and context optimization.",
                 writeTools: true,
-                skills: ["/kanche:token-optimize"],
-                path: "plugins/kanche/agents/token-optimizer.md",
+                skills: ["/kanche-governance:token-optimize"],
+                path: "plugins/kanche-governance/agents/token-optimizer.md",
                 theme: "teal"
             },
             {
@@ -1090,8 +1091,8 @@
                 handle: "@researcher",
                 desc: "Specialized subagent for deep codebase exploration, knowledge graph discovery, documentation analysis, and architectural research.",
                 writeTools: false,
-                skills: ["/kanche:graph-steering", "/kanche:sdd-steering"],
-                path: "plugins/kanche/agents/researcher.md",
+                skills: ["/kanche-gew:graph-steering"],
+                path: "plugins/kanche-gew/agents/researcher.md",
                 theme: "blue"
             },
             {
@@ -1099,8 +1100,8 @@
                 handle: "@analyst",
                 desc: "Specialized subagent that handles feature interrogation, specs drafting, and specs review (grill, specs, specs-review).",
                 writeTools: true,
-                skills: ["/kanche:design-grill", "/kanche:design-specs", "/kanche:design-specs-review"],
-                path: "plugins/kanche/agents/analyst.md",
+                skills: ["/kanche-gew:design-grill", "/kanche-gew:design-specs", "/kanche-gew:design-specs-review"],
+                path: "plugins/kanche-gew/agents/analyst.md",
                 theme: "pink"
             },
             {
@@ -1108,8 +1109,8 @@
                 handle: "@architect",
                 desc: "Specialized subagent that handles system design architecture, ADRs, API specs, schema diffs, and design review (init, adr, review).",
                 writeTools: true,
-                skills: ["/kanche:design-init", "/kanche:design-adr", "/kanche:design-review"],
-                path: "plugins/kanche/agents/architect.md",
+                skills: ["/kanche-gew:design-init", "/kanche-gew:design-adr", "/kanche-gew:design-review"],
+                path: "plugins/kanche-gew/agents/architect.md",
                 theme: "pink"
             },
             {
@@ -1117,8 +1118,8 @@
                 handle: "@data-architect",
                 desc: "Specialized subagent for database schema modeling, SQL indexing, financial/ledger integrity invariants, and safe migration verification.",
                 writeTools: true,
-                skills: ["/kanche:db-migrate", "/kanche:design-init"],
-                path: "plugins/kanche/agents/data-architect.md",
+                skills: ["/kanche-dev-qa:db-migrate", "/kanche-gew:design-init"],
+                path: "plugins/kanche-dev-qa/agents/data-architect.md",
                 theme: "indigo"
             },
             {
@@ -1126,8 +1127,8 @@
                 handle: "@designer",
                 desc: "Specialized subagent for UI/UX design, text wireframes, component design specifications, and StitchMCP layouts.",
                 writeTools: true,
-                skills: ["/kanche:ui-design-stitch"],
-                path: "plugins/kanche/agents/designer.md",
+                skills: ["/kanche-gew:ui-design-stitch"],
+                path: "plugins/kanche-gew/agents/designer.md",
                 theme: "pink"
             },
             {
@@ -1135,8 +1136,8 @@
                 handle: "@scrum-master",
                 desc: "Specialized subagent for agile backlog management, user story drafting, PBI tracking, and GitHub Issue sync.",
                 writeTools: true,
-                skills: ["/kanche:scrum-pbi-create", "/kanche:gh-cli-issue"],
-                path: "plugins/kanche/agents/scrum-master.md",
+                skills: ["/kanche-gew:scrum-pbi-create", "/kanche-gh:issue"],
+                path: "plugins/kanche-gew/agents/scrum-master.md",
                 theme: "blue"
             },
             {
@@ -1144,8 +1145,8 @@
                 handle: "@planner",
                 desc: "Specialized subagent that handles task manifest creation, task decomposition, and tasks review (tasks, review).",
                 writeTools: true,
-                skills: ["/kanche:planner-tasks", "/kanche:planner-review"],
-                path: "plugins/kanche/agents/planner.md",
+                skills: ["/kanche-gew:planner-tasks", "/kanche-gew:planner-review"],
+                path: "plugins/kanche-gew/agents/planner.md",
                 theme: "indigo"
             },
             {
@@ -1153,8 +1154,8 @@
                 handle: "@coder",
                 desc: "Specialized subagent that implements target codebase modifications incrementally and simplifies touched diffs.",
                 writeTools: true,
-                skills: ["/kanche:code-implement", "/kanche:code-simplify"],
-                path: "plugins/kanche/agents/coder.md",
+                skills: ["/kanche-dev-qa:code-implement", "/kanche-dev-qa:code-simplify"],
+                path: "plugins/kanche-dev-qa/agents/coder.md",
                 theme: "teal"
             },
             {
@@ -1162,8 +1163,8 @@
                 handle: "@frontend-expert",
                 desc: "Specialized subagent for React 18+, TypeScript 5, Tailwind CSS, TanStack, and modern web UI engineering.",
                 writeTools: true,
-                skills: ["/kanche:code-implement"],
-                path: "plugins/kanche/agents/frontend-expert.md",
+                skills: ["/kanche-dev-qa:code-implement"],
+                path: "plugins/kanche-dev-qa/agents/frontend-expert.md",
                 theme: "teal"
             },
             {
@@ -1171,8 +1172,8 @@
                 handle: "@backend-expert",
                 desc: "Specialized subagent for backend architecture, MSC pattern, Laravel 10+, Node/Express, Go, Python, APIs, and migrations.",
                 writeTools: true,
-                skills: ["/kanche:code-implement", "/kanche:db-migrate"],
-                path: "plugins/kanche/agents/backend-expert.md",
+                skills: ["/kanche-dev-qa:code-implement", "/kanche-dev-qa:db-migrate"],
+                path: "plugins/kanche-dev-qa/agents/backend-expert.md",
                 theme: "teal"
             },
             {
@@ -1180,8 +1181,8 @@
                 handle: "@debugger",
                 desc: "Specialized subagent for root cause analysis, stack-trace diagnostics, minimal scratch repro scripts, and git bisect triage.",
                 writeTools: true,
-                skills: ["/kanche:debug-rca"],
-                path: "plugins/kanche/agents/debugger.md",
+                skills: ["/kanche-dev-qa:debug-rca"],
+                path: "plugins/kanche-dev-qa/agents/debugger.md",
                 theme: "amber"
             },
             {
@@ -1189,8 +1190,8 @@
                 handle: "@reviewer",
                 desc: "Specialized subagent for deep code review, DRY/YAGNI simplification, static analysis, security checks, and closed-loop verdicts.",
                 writeTools: true,
-                skills: ["/kanche:code-review", "/kanche:code-simplify", "/kanche:qa-review"],
-                path: "plugins/kanche/agents/reviewer.md",
+                skills: ["/kanche-dev-qa:code-review", "/kanche-dev-qa:code-simplify", "/kanche-dev-qa:qa-review"],
+                path: "plugins/kanche-dev-qa/agents/reviewer.md",
                 theme: "emerald"
             },
             {
@@ -1198,8 +1199,8 @@
                 handle: "@validator",
                 desc: "Specialized subagent executing AST graph health diagnostics, plugin validation, test runs, and build code reviews.",
                 writeTools: true,
-                skills: ["/kanche:qa-validate", "/kanche:plugin-validate", "/kanche:qa-review", "/kanche:code-review"],
-                path: "plugins/kanche/agents/validator.md",
+                skills: ["/kanche-dev-qa:qa-validate", "/kanche-governance:plugin-validate", "/kanche-dev-qa:qa-review", "/kanche-dev-qa:code-review"],
+                path: "plugins/kanche-dev-qa/agents/validator.md",
                 theme: "emerald"
             },
             {
@@ -1207,8 +1208,8 @@
                 handle: "@tester",
                 desc: "Specialized subagent for test planning, mock fixtures/patterns, unit/integration testing, and Playwright MCP browser automation.",
                 writeTools: true,
-                skills: ["/kanche:qa-test-plan", "/kanche:test-data", "/kanche:qa-validate"],
-                path: "plugins/kanche/agents/tester.md",
+                skills: ["/kanche-dev-qa:qa-test-plan", "/kanche-dev-qa:test-data", "/kanche-dev-qa:qa-validate"],
+                path: "plugins/kanche-dev-qa/agents/tester.md",
                 theme: "emerald"
             },
             {
@@ -1216,8 +1217,8 @@
                 handle: "@security-engineer",
                 desc: "Specialized subagent for secrets scanning, vulnerability audits, and OWASP compliance.",
                 writeTools: false,
-                skills: ["/kanche:security-scan"],
-                path: "plugins/kanche/agents/security-engineer.md",
+                skills: ["/kanche-governance:security-scan"],
+                path: "plugins/kanche-governance/agents/security-engineer.md",
                 theme: "emerald"
             },
             {
@@ -1225,8 +1226,8 @@
                 handle: "@devops",
                 desc: "Specialized subagent for release engineering, CI/CD log inspection, release tags, and deployment operations.",
                 writeTools: true,
-                skills: ["/kanche:gh-cli-ci", "/kanche:git-tag-create", "/kanche:git-tag-push", "/kanche:gh-cli-pr-merge"],
-                path: "plugins/kanche/agents/devops.md",
+                skills: ["/kanche-gh:ci", "/kanche-git:tag-create", "/kanche-git:tag-push", "/kanche-gh:pr-merge"],
+                path: "plugins/kanche-gh/agents/devops.md",
                 theme: "cyan"
             },
             {
@@ -1234,8 +1235,8 @@
                 handle: "@git-operator",
                 desc: "Specialized subagent that handles pure git operations (commit, checkout, stash, branch creation, tag creation).",
                 writeTools: true,
-                skills: ["/kanche:git-commit", "/kanche:git-branch-create", "/kanche:git-branch-delete", "/kanche:git-tag-create", "/kanche:git-tag-delete", "/kanche:git-tag-push", "/kanche:git-fetch", "/kanche:git-pull", "/kanche:git-push", "/kanche:git-stash", "/kanche:git-status", "/kanche:git-rebase", "/kanche:git-switch"],
-                path: "plugins/kanche/agents/git-operator.md",
+                skills: ["/kanche-git:commit", "/kanche-git:branch-create", "/kanche-git:branch-delete", "/kanche-git:tag-create", "/kanche-git:tag-delete", "/kanche-git:tag-push", "/kanche-git:fetch", "/kanche-git:pull", "/kanche-git:push", "/kanche-git:stash", "/kanche-git:status", "/kanche-git:rebase", "/kanche-git:switch"],
+                path: "plugins/kanche-git/agents/git-operator.md",
                 theme: "cyan"
             },
             {
@@ -1243,9 +1244,49 @@
                 handle: "@gh-operator",
                 desc: "Specialized subagent that handles GitHub integrations (PRs, issues, CI status, reviews, approvals, and merges).",
                 writeTools: true,
-                skills: ["/kanche:gh-cli-pr-create", "/kanche:gh-cli-pr-list", "/kanche:gh-cli-pr-review", "/kanche:gh-cli-pr-approve", "/kanche:gh-cli-pr-respond", "/kanche:gh-cli-pr-merge", "/kanche:gh-cli-issue", "/kanche:gh-cli-ci"],
-                path: "plugins/kanche/agents/gh-operator.md",
+                skills: ["/kanche-gh:pr-create", "/kanche-gh:pr-list", "/kanche-gh:pr-review", "/kanche-gh:pr-approve", "/kanche-gh:pr-respond", "/kanche-gh:pr-merge", "/kanche-gh:issue", "/kanche-gh:ci"],
+                path: "plugins/kanche-gh/agents/gh-operator.md",
                 theme: "purple"
+            },
+            {
+                name: "compliance-auditor",
+                handle: "@compliance-auditor",
+                desc: "Enterprise compliance, SBOM, audit-log, and policy verification specialist.",
+                writeTools: false,
+                skills: ["/kanche-governance:compliance-check", "/kanche-governance:sbom-audit", "/kanche-governance:audit-log"],
+                path: "plugins/kanche-governance/agents/compliance-auditor.md",
+                theme: "emerald",
+                tools: ["read_file", "run_command", "ask_question", "update_focus"]
+            },
+            {
+                name: "perf-profiler",
+                handle: "@perf-profiler",
+                desc: "Application performance, N+1 query, bundle size, and latency profiling specialist.",
+                writeTools: false,
+                skills: ["/kanche-dev-qa:perf-benchmark"],
+                path: "plugins/kanche-dev-qa/agents/perf-profiler.md",
+                theme: "teal",
+                tools: ["read_file", "run_command", "update_focus"]
+            },
+            {
+                name: "sre-incident",
+                handle: "@sre-incident",
+                desc: "Day-2 production incident triage, log correlation, rollback, and blameless postmortem specialist.",
+                writeTools: true,
+                skills: ["/kanche-sre-cloud:incident-response"],
+                path: "plugins/kanche-sre-cloud/agents/sre-incident.md",
+                theme: "rose",
+                tools: ["read_file", "write_file", "run_command", "ask_question", "update_focus"]
+            },
+            {
+                name: "cloud-infra",
+                handle: "@cloud-infra",
+                desc: "Terraform, Kubernetes, Dockerfile, and cloud FinOps security and cost-optimization specialist.",
+                writeTools: false,
+                skills: ["/kanche-sre-cloud:iac-review"],
+                path: "plugins/kanche-sre-cloud/agents/cloud-infra.md",
+                theme: "indigo",
+                tools: ["read_file", "run_command", "ask_question", "update_focus"]
             }
         ];
 
@@ -1260,10 +1301,10 @@
                 safetyTheme: "emerald",
                 artifacts: [".docs/development/{slug}/", ".docs/guidelines/{product,tech,structure,rules}.md", "Feature receipt"],
                 skills: [
-                    { name: "/kanche:graph-steering", label: "Graph Steering", path: "plugins/kanche/skills/graph-steering/SKILL.md" },
-                    { name: "/kanche:scrum-pbi-create", label: "PBI Register", path: "plugins/kanche/skills/scrum-pbi-create/SKILL.md" },
-                    { name: "/kanche:gh-cli-issue", label: "Issue Sync", path: "plugins/kanche/skills/gh-cli-issue/SKILL.md" },
-                    { name: "/kanche:git-branch-create", label: "Branch Create", path: "plugins/kanche/skills/git-branch-create/SKILL.md" }
+                    { name: "/kanche-gew:graph-steering", label: "Graph Steering", path: "plugins/kanche-gew/skills/graph-steering/SKILL.md" },
+                    { name: "/kanche-gew:scrum-pbi-create", label: "PBI Register", path: "plugins/kanche-gew/skills/scrum-pbi-create/SKILL.md" },
+                    { name: "/kanche-gh:issue", label: "Issue Sync", path: "plugins/kanche-gh/skills/issue/SKILL.md" },
+                    { name: "/kanche-git:branch-create", label: "Branch Create", path: "plugins/kanche-git/skills/branch-create/SKILL.md" }
                 ]
             },
             {
@@ -1277,9 +1318,9 @@
                 safetyTheme: "blue",
                 artifacts: [".docs/development/{slug}/specs.md"],
                 skills: [
-                    { name: "/kanche:design-grill", label: "Design Grill", path: "plugins/kanche/skills/design-grill/SKILL.md" },
-                    { name: "/kanche:design-specs", label: "Specs Draft", path: "plugins/kanche/skills/design-specs/SKILL.md" },
-                    { name: "/kanche:design-specs-review", label: "Specs Review", path: "plugins/kanche/skills/design-specs-review/SKILL.md" }
+                    { name: "/kanche-gew:design-grill", label: "Design Grill", path: "plugins/kanche-gew/skills/design-grill/SKILL.md" },
+                    { name: "/kanche-gew:design-specs", label: "Specs Draft", path: "plugins/kanche-gew/skills/design-specs/SKILL.md" },
+                    { name: "/kanche-gew:design-specs-review", label: "Specs Review", path: "plugins/kanche-gew/skills/design-specs-review/SKILL.md" }
                 ]
             },
             {
@@ -1293,10 +1334,10 @@
                 safetyTheme: "blue",
                 artifacts: [".docs/development/{slug}/design.md", "ADRs", "UI screen assets"],
                 skills: [
-                    { name: "/kanche:design-init", label: "Topology Init", path: "plugins/kanche/skills/design-init/SKILL.md" },
-                    { name: "/kanche:design-adr", label: "Design ADR", path: "plugins/kanche/skills/design-adr/SKILL.md" },
-                    { name: "/kanche:ui-design-stitch", label: "UI Stitch", path: "plugins/kanche/skills/ui-design-stitch/SKILL.md" },
-                    { name: "/kanche:design-review", label: "Design Review", path: "plugins/kanche/skills/design-review/SKILL.md" }
+                    { name: "/kanche-gew:design-init", label: "Topology Init", path: "plugins/kanche-gew/skills/design-init/SKILL.md" },
+                    { name: "/kanche-gew:design-adr", label: "Design ADR", path: "plugins/kanche-gew/skills/design-adr/SKILL.md" },
+                    { name: "/kanche-gew:ui-design-stitch", label: "UI Stitch", path: "plugins/kanche-gew/skills/ui-design-stitch/SKILL.md" },
+                    { name: "/kanche-gew:design-review", label: "Design Review", path: "plugins/kanche-gew/skills/design-review/SKILL.md" }
                 ]
             },
             {
@@ -1310,11 +1351,11 @@
                 safetyTheme: "purple",
                 artifacts: [".docs/development/{slug}/tasks.md", ".docs/development/{slug}/test-plan.md"],
                 skills: [
-                    { name: "/kanche:planner-tasks", label: "Planner DAG Tasks", path: "plugins/kanche/skills/planner-tasks/SKILL.md" },
-                    { name: "/kanche:qa-test-plan", label: "QA Test Plan", path: "plugins/kanche/skills/qa-test-plan/SKILL.md" },
-                    { name: "/kanche:test-data", label: "Mock Fixtures", path: "plugins/kanche/skills/test-data/SKILL.md" },
-                    { name: "/kanche:planner-review", label: "Planner Review", path: "plugins/kanche/skills/planner-review/SKILL.md" },
-                    { name: "/kanche:git-commit", label: "Docs Commit (Gated)", path: "plugins/kanche/skills/git-commit/SKILL.md" }
+                    { name: "/kanche-gew:planner-tasks", label: "Planner DAG Tasks", path: "plugins/kanche-gew/skills/planner-tasks/SKILL.md" },
+                    { name: "/kanche-dev-qa:qa-test-plan", label: "QA Test Plan", path: "plugins/kanche-dev-qa/skills/qa-test-plan/SKILL.md" },
+                    { name: "/kanche-dev-qa:test-data", label: "Mock Fixtures", path: "plugins/kanche-dev-qa/skills/test-data/SKILL.md" },
+                    { name: "/kanche-gew:planner-review", label: "Planner Review", path: "plugins/kanche-gew/skills/planner-review/SKILL.md" },
+                    { name: "/kanche-git:commit", label: "Docs Commit (Gated)", path: "plugins/kanche-git/skills/commit/SKILL.md" }
                 ]
             },
             {
@@ -1328,12 +1369,12 @@
                 safetyTheme: "emerald",
                 artifacts: ["Source code diffs", "Unit test stubs"],
                 skills: [
-                    { name: "/kanche:code-implement", label: "Code Implement (DAG)", path: "plugins/kanche/skills/code-implement/SKILL.md" },
-                    { name: "/kanche:team-swarm", label: "Parallel Swarm", path: "plugins/kanche/skills/team-swarm/SKILL.md" },
-                    { name: "/kanche:code-simplify", label: "Code Simplify", path: "plugins/kanche/skills/code-simplify/SKILL.md" },
-                    { name: "/kanche:code-review", label: "Code Review", path: "plugins/kanche/skills/code-review/SKILL.md" },
-                    { name: "/kanche:qa-review", label: "QA Review", path: "plugins/kanche/skills/qa-review/SKILL.md" },
-                    { name: "/kanche:git-commit", label: "Code Commit (Gated)", path: "plugins/kanche/skills/git-commit/SKILL.md" }
+                    { name: "/kanche-dev-qa:code-implement", label: "Code Implement (DAG)", path: "plugins/kanche-dev-qa/skills/code-implement/SKILL.md" },
+                    { name: "/kanche-gew:team-swarm", label: "Parallel Swarm", path: "plugins/kanche-gew/skills/team-swarm/SKILL.md" },
+                    { name: "/kanche-dev-qa:code-simplify", label: "Code Simplify", path: "plugins/kanche-dev-qa/skills/code-simplify/SKILL.md" },
+                    { name: "/kanche-dev-qa:code-review", label: "Code Review", path: "plugins/kanche-dev-qa/skills/code-review/SKILL.md" },
+                    { name: "/kanche-dev-qa:qa-review", label: "QA Review", path: "plugins/kanche-dev-qa/skills/qa-review/SKILL.md" },
+                    { name: "/kanche-git:commit", label: "Code Commit (Gated)", path: "plugins/kanche-git/skills/commit/SKILL.md" }
                 ]
             },
             {
@@ -1347,11 +1388,11 @@
                 safetyTheme: "amber",
                 artifacts: ["Validation report", "Root cause report", "Playwright test traces"],
                 skills: [
-                    { name: "/kanche:security-scan", label: "Security Scan", path: "plugins/kanche/skills/security-scan/SKILL.md" },
-                    { name: "/kanche:qa-validate", label: "Graph Health & QA", path: "plugins/kanche/skills/qa-validate/SKILL.md" },
-                    { name: "/kanche:plugin-validate", label: "Plugin Validate", path: "plugins/kanche/skills/plugin-validate/SKILL.md" },
-                    { name: "/kanche:debug-rca", label: "Root Cause RCA", path: "plugins/kanche/skills/debug-rca/SKILL.md" },
-                    { name: "/kanche:code-implement", label: "Repair Fixes", path: "plugins/kanche/skills/code-implement/SKILL.md" }
+                    { name: "/kanche-governance:security-scan", label: "Security Scan", path: "plugins/kanche-governance/skills/security-scan/SKILL.md" },
+                    { name: "/kanche-dev-qa:qa-validate", label: "Graph Health & QA", path: "plugins/kanche-dev-qa/skills/qa-validate/SKILL.md" },
+                    { name: "/kanche-governance:plugin-validate", label: "Plugin Validate", path: "plugins/kanche-governance/skills/plugin-validate/SKILL.md" },
+                    { name: "/kanche-dev-qa:debug-rca", label: "Root Cause RCA", path: "plugins/kanche-dev-qa/skills/debug-rca/SKILL.md" },
+                    { name: "/kanche-dev-qa:code-implement", label: "Repair Fixes", path: "plugins/kanche-dev-qa/skills/code-implement/SKILL.md" }
                 ]
             },
             {
@@ -1365,12 +1406,12 @@
                 safetyTheme: "rose",
                 artifacts: ["GitHub Pull Request", "CI Check Report", "Inline suggestion threads"],
                 skills: [
-                    { name: "/kanche:git-push", label: "Git Push (Gated)", path: "plugins/kanche/skills/git-push/SKILL.md" },
-                    { name: "/kanche:gh-cli-pr-create", label: "PR Create (Gated)", path: "plugins/kanche/skills/gh-cli-pr-create/SKILL.md" },
-                    { name: "/kanche:gh-cli-ci", label: "CI Checks", path: "plugins/kanche/skills/gh-cli-ci/SKILL.md" },
-                    { name: "/kanche:gh-cli-pr-review", label: "PR Review (JSON)", path: "plugins/kanche/skills/gh-cli-pr-review/SKILL.md" },
-                    { name: "/kanche:gh-cli-pr-respond", label: "PR Respond", path: "plugins/kanche/skills/gh-cli-pr-respond/SKILL.md" },
-                    { name: "/kanche:git-commit", label: "Fix Commit (Gated)", path: "plugins/kanche/skills/git-commit/SKILL.md" }
+                    { name: "/kanche-git:push", label: "Git Push (Gated)", path: "plugins/kanche-git/skills/push/SKILL.md" },
+                    { name: "/kanche-gh:pr-create", label: "PR Create (Gated)", path: "plugins/kanche-gh/skills/pr-create/SKILL.md" },
+                    { name: "/kanche-gh:ci", label: "CI Checks", path: "plugins/kanche-gh/skills/ci/SKILL.md" },
+                    { name: "/kanche-gh:pr-review", label: "PR Review (JSON)", path: "plugins/kanche-gh/skills/pr-review/SKILL.md" },
+                    { name: "/kanche-gh:pr-respond", label: "PR Respond", path: "plugins/kanche-gh/skills/pr-respond/SKILL.md" },
+                    { name: "/kanche-git:commit", label: "Fix Commit (Gated)", path: "plugins/kanche-git/skills/commit/SKILL.md" }
                 ]
             },
             {
@@ -1383,9 +1424,9 @@
                 safetyTheme: "rose",
                 artifacts: [".docs/product/{domain}/specs.md", ".docs/product/{domain}/design.md"],
                 skills: [
-                    { name: "/kanche:graph-sync", label: "Graph Sync", path: "plugins/kanche/skills/graph-sync/SKILL.md" },
-                    { name: "/kanche:git-commit", label: "Sync Commit (Gated)", path: "plugins/kanche/skills/git-commit/SKILL.md" },
-                    { name: "/kanche:git-push", label: "Push Sync (Gated)", path: "plugins/kanche/skills/git-push/SKILL.md" }
+                    { name: "/kanche-gew:graph-sync", label: "Graph Sync", path: "plugins/kanche-gew/skills/graph-sync/SKILL.md" },
+                    { name: "/kanche-git:commit", label: "Sync Commit (Gated)", path: "plugins/kanche-git/skills/commit/SKILL.md" },
+                    { name: "/kanche-git:push", label: "Push Sync (Gated)", path: "plugins/kanche-git/skills/push/SKILL.md" }
                 ]
             },
             {
@@ -1398,22 +1439,22 @@
                 safetyTheme: "rose",
                 artifacts: ["Final human acceptance sign-off"],
                 skills: [
-                    { name: "/kanche:qa-validate", label: "Human Verification", path: "plugins/kanche/skills/qa-validate/SKILL.md" }
+                    { name: "/kanche-dev-qa:qa-validate", label: "Human Verification", path: "plugins/kanche-dev-qa/skills/qa-validate/SKILL.md" }
                 ]
             },
             {
                 phase: "P9",
                 name: "Gated PR Merge & Release Tagging",
-                desc: "LEVEL 2 Release: Human-gated GitHub PR merge (/kanche:gh-cli-pr-merge) with branch deletion, annotated release tag creation (/kanche:git-tag-create), and tag push.",
+                desc: "LEVEL 2 Release: Human-gated GitHub PR merge (/kanche-gh:pr-merge) with branch deletion, annotated release tag creation (/kanche-git:tag-create), and tag push.",
                 agents: ["@devops", "@gh-operator", "@git-operator"],
                 theme: "rose",
                 safety: "CRITICAL: gh-cli-pr-merge and git-tag-push unconditionally require explicit human confirmation.",
                 safetyTheme: "rose",
                 artifacts: ["Merged GitHub PR", "Annotated release tag"],
                 skills: [
-                    { name: "/kanche:gh-cli-pr-merge", label: "PR Merge (Gated)", path: "plugins/kanche/skills/gh-cli-pr-merge/SKILL.md" },
-                    { name: "/kanche:git-tag-create", label: "Release Tag (Gated)", path: "plugins/kanche/skills/git-tag-create/SKILL.md" },
-                    { name: "/kanche:git-tag-push", label: "Tag Push (Gated)", path: "plugins/kanche/skills/git-tag-push/SKILL.md" }
+                    { name: "/kanche-gh:pr-merge", label: "PR Merge (Gated)", path: "plugins/kanche-gh/skills/pr-merge/SKILL.md" },
+                    { name: "/kanche-git:tag-create", label: "Release Tag (Gated)", path: "plugins/kanche-git/skills/tag-create/SKILL.md" },
+                    { name: "/kanche-git:tag-push", label: "Tag Push (Gated)", path: "plugins/kanche-git/skills/tag-push/SKILL.md" }
                 ]
             }
         ];
@@ -1422,19 +1463,19 @@
             "kanche": {
                 name: "kanche",
                 displayName: "All Kanche Skills",
-                desc: "Unified Antigravity developer plugin bundle packaging a complete 19-agent software development team, 56 skills, runtime PreToolUse safety hooks (hooks.json), token optimization, Graph Engineering Workflows, topological DAG planning, and GitHub CLI PR reviews.",
-                version: "v0.6.0",
+                desc: "Unified Antigravity developer plugin bundle packaging a complete 23-agent software development team, 58 skills, runtime PreToolUse safety hooks (hooks.json), token optimization, Graph Engineering Workflows, topological DAG planning, and GitHub CLI PR reviews.",
+                version: "v1.0.0",
                 theme: "blue",
-                inspectorUrl: "plugins/kanche/plugin.json",
-                commands: [...graphCommands, ...sddCommands, ...gitCommands, ...ghCommands, ...designCommands, ...qaCommands, ...plannerCommands, ...devCommands, ...scrumCommands, ...tokenCommands]
+                inspectorUrl: "plugins/kanche-governance/plugin.json",
+                commands: [...graphCommands, ...gitCommands, ...ghCommands, ...designCommands, ...qaCommands, ...plannerCommands, ...devCommands, ...sreCommands, ...scrumCommands, ...tokenCommands]
             },
             "graph-flow": {
                 name: "graph-flow",
                 displayName: "Graph Run Flow (DAG)",
-                desc: "Interactive topological DAG execution architecture for /kanche:graph-run, featuring Level 1 autonomous phases (P0–P7), Level 2 human governance (P8–P9), closed-loop repair pathways (≤3x), and phase inspector.",
-                version: "v0.6.0",
+                desc: "Interactive topological DAG execution architecture for /kanche-gew:graph-run, featuring Level 1 autonomous phases (P0–P7), Level 2 human governance (P8–P9), closed-loop repair pathways (≤3x), and phase inspector.",
+                version: "v1.0.0",
                 theme: "emerald",
-                inspectorUrl: "plugins/kanche/skills/graph-run/SKILL.md",
+                inspectorUrl: "plugins/kanche-gew/skills/graph-run/SKILL.md",
                 isGraphFlowView: true,
                 commands: []
             },
@@ -1442,9 +1483,9 @@
                 name: "skills-map",
                 displayName: "Graph Engineering Phase Map",
                 desc: "Interactive visual flow of the 10 Graph Engineering phases (P0-P9) showing orchestrator execution: graph-run → impact specs → topology → planner DAG → dev → graph-validate → blast radius PR → sync.",
-                version: "v0.6.0",
+                version: "v1.0.0",
                 theme: "amber",
-                inspectorUrl: "plugins/kanche/skills/graph-run/SKILL.md",
+                inspectorUrl: "plugins/kanche-gew/skills/graph-run/SKILL.md",
                 isMapView: true,
                 commands: []
             },
@@ -1452,99 +1493,90 @@
                 name: "graph",
                 displayName: "Graph Engineering",
                 desc: "Graph-Driven Development phase orchestrator (P0-P9), Knowledge Graph extraction, parallel team swarm, topological DAG planning, and memory sync.",
-                version: "v0.6.0",
+                version: "v1.0.0",
                 theme: "amber",
-                inspectorUrl: "plugins/kanche/skills/graph-run/SKILL.md",
+                inspectorUrl: "plugins/kanche-gew/skills/graph-run/SKILL.md",
                 commands: graphCommands
             },
             "git": {
                 name: "git",
                 displayName: "Git Controls",
                 desc: "Safe staging, conventional commits, branch management, stashes, rebasing, tags, and remote tracking.",
-                version: "v0.6.0",
+                version: "v1.0.0",
                 theme: "cyan",
-                inspectorUrl: "plugins/kanche/skills/git-commit/SKILL.md",
+                inspectorUrl: "plugins/kanche-git/skills/commit/SKILL.md",
                 commands: gitCommands
             },
             "gh-cli": {
                 name: "gh-cli",
                 displayName: "GitHub CLI",
                 desc: "Pull request lifecycle management, issue syncing, CI log inspection, automated PR creation, review triaging, approvals, and merging.",
-                version: "v0.6.0",
+                version: "v1.0.0",
                 theme: "purple",
-                inspectorUrl: "plugins/kanche/skills/gh-cli-pr-create/SKILL.md",
+                inspectorUrl: "plugins/kanche-gh/skills/pr-create/SKILL.md",
                 commands: ghCommands
-            },
-            "sdd": {
-                name: "sdd",
-                displayName: "SDD Forwarders",
-                desc: "Backward-compatible Spec-Driven Development aliases forwarding to /kanche:graph-* workflows.",
-                version: "v0.6.0",
-                theme: "amber",
-                inspectorUrl: "plugins/kanche/skills/sdd-run/SKILL.md",
-                commands: sddCommands
             },
             "design": {
                 name: "design",
                 displayName: "Design & Specs",
                 desc: "Adversarial requirements grilling, functional specs, system architecture, ADRs, StitchMCP UI wireframes, and design reviews.",
-                version: "v0.6.0",
+                version: "v1.0.0",
                 theme: "pink",
-                inspectorUrl: "plugins/kanche/skills/design-specs/SKILL.md",
+                inspectorUrl: "plugins/kanche-gew/skills/design-specs/SKILL.md",
                 commands: designCommands
             },
             "qa": {
                 name: "qa",
                 displayName: "Quality Assurance",
                 desc: "AST graph health diagnostics, plugin validation, test plans, mock fixtures, security scanning, and code review audit gates.",
-                version: "v0.6.0",
+                version: "v1.0.0",
                 theme: "emerald",
-                inspectorUrl: "plugins/kanche/skills/qa-validate/SKILL.md",
+                inspectorUrl: "plugins/kanche-dev-qa/skills/qa-validate/SKILL.md",
                 commands: qaCommands
             },
             "planner": {
                 name: "planner",
                 displayName: "Planner & Tasks",
                 desc: "Task breakdown checklist generation, file-by-file dependency ordering, and planning review audits.",
-                version: "v0.6.0",
+                version: "v1.0.0",
                 theme: "indigo",
-                inspectorUrl: "plugins/kanche/skills/planner-tasks/SKILL.md",
+                inspectorUrl: "plugins/kanche-gew/skills/planner-tasks/SKILL.md",
                 commands: plannerCommands
             },
             "dev": {
                 name: "dev",
                 displayName: "Build, Debug & DB",
                 desc: "Incremental code implementation, DRY/YAGNI simplification, root cause debugging, and safe database migration verification.",
-                version: "v0.6.0",
+                version: "v1.0.0",
                 theme: "teal",
-                inspectorUrl: "plugins/kanche/skills/code-implement/SKILL.md",
+                inspectorUrl: "plugins/kanche-dev-qa/skills/code-implement/SKILL.md",
                 commands: devCommands
             },
             "scrum": {
                 name: "scrum",
                 displayName: "Scrum & Backlog",
                 desc: "Standardized Product Backlog Item (PBI) creation with Given/When/Then acceptance criteria and Fibonacci story points.",
-                version: "v0.6.0",
+                version: "v1.0.0",
                 theme: "blue",
-                inspectorUrl: "plugins/kanche/skills/scrum-pbi-create/SKILL.md",
+                inspectorUrl: "plugins/kanche-gew/skills/scrum-pbi-create/SKILL.md",
                 commands: scrumCommands
             },
             "optimizer": {
                 name: "optimizer",
                 displayName: "Token Optimizer",
                 desc: "Prompt distillation, instruction compression, context window budgeting, and cache-friendly prefix enforcement.",
-                version: "v0.6.0",
+                version: "v1.0.0",
                 theme: "teal",
-                inspectorUrl: "plugins/kanche/skills/token-optimize/SKILL.md",
+                inspectorUrl: "plugins/kanche-governance/skills/token-optimize/SKILL.md",
                 commands: tokenCommands
             },
             "agents": {
                 name: "agents",
                 displayName: "Specialized Subagents",
-                desc: "Autonomous specialized AI subagents defined in plugins/kanche/agents/*.md handling domain workflows across Git, GitHub CLI, Graph Engineering, Design, Data, Debugging, QA, Planning, and Build.",
-                version: "v0.6.0",
+                desc: "Autonomous specialized AI subagents defined in plugins/kanche-*/agents/*.md handling domain workflows across Git, GitHub CLI, Graph Engineering, Design, Data, Debugging, QA, Planning, and Build.",
+                version: "v1.0.0",
                 theme: "emerald",
-                inspectorUrl: "plugins/kanche/plugin.json",
+                inspectorUrl: "plugins/kanche-governance/plugin.json",
                 isAgentsView: true,
                 commands: []
             }

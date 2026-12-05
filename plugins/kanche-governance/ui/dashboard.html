@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kanche Enterprise Control Plane</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 14px;
+      background: var(--color-background-primary, #0f172a);
+      color: var(--color-text-primary, #f8fafc);
+      font-family: var(--font-sans, system-ui, -apple-system, sans-serif);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+    .hdr {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--color-border-primary, #334155);
+      margin-bottom: 12px;
+    }
+    .title { font-size: 15px; font-weight: 600; margin: 0; }
+    .sub { font-size: 12px; color: var(--color-text-secondary, #94a3b8); margin: 2px 0 0; }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .btn {
+      border: 1px solid var(--color-border-primary, #334155);
+      background: var(--color-background-secondary, #1e293b);
+      color: var(--color-text-primary, #f8fafc);
+      padding: 5px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .btn:hover { border-color: var(--color-border-info, #38bdf8); }
+    .btn-primary {
+      background: var(--color-background-info, #0284c7);
+      color: var(--color-text-inverse, #ffffff);
+      border-color: transparent;
+    }
+    .btn-danger {
+      background: var(--color-background-danger, #991b1b);
+      color: var(--color-text-inverse, #ffffff);
+      border-color: transparent;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .card {
+      background: var(--color-background-secondary, #1e293b);
+      border: 1px solid var(--color-border-primary, #334155);
+      border-radius: 8px;
+      padding: 10px;
+    }
+    .lbl { font-size: 12px; color: var(--color-text-secondary, #94a3b8); }
+    .val { font-size: 15px; font-weight: 600; font-family: monospace; margin-top: 2px; }
+    .tabs { display: flex; gap: 6px; margin-bottom: 10px; overflow-x: auto; }
+    .tab {
+      padding: 6px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--color-border-primary, #334155);
+      background: transparent;
+      color: var(--color-text-secondary, #94a3b8);
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .tab.active {
+      background: var(--color-background-tertiary, #334155);
+      color: var(--color-text-primary, #f8fafc);
+      font-weight: 600;
+    }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .phase-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border: 1px solid var(--color-border-primary, #334155);
+      border-radius: 6px;
+      margin-bottom: 6px;
+      background: var(--color-background-secondary, #1e293b);
+    }
+    .badge {
+      font-size: 11px;
+      font-family: monospace;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: var(--color-background-tertiary, #334155);
+    }
+    .badge.done { background: var(--color-background-success, #166534); color: var(--color-text-inverse, #fff); }
+    .badge.stopped { background: var(--color-background-danger, #991b1b); color: var(--color-text-inverse, #fff); }
+    .badge.in_progress { background: var(--color-background-info, #0369a1); color: var(--color-text-inverse, #fff); }
+    .err-banner {
+      display: none;
+      padding: 8px 10px;
+      border-radius: 6px;
+      margin-bottom: 10px;
+      background: var(--color-background-danger, #7f1d1d);
+      color: var(--color-text-inverse, #fef2f2);
+      border: 1px solid var(--color-border-danger, #ef4444);
+      font-size: 12px;
+    }
+    .err-banner.show { display: block; }
+    .bar-wrap {
+      height: 8px;
+      border-radius: 4px;
+      background: var(--color-background-tertiary, #334155);
+      overflow: hidden;
+      margin-top: 6px;
+    }
+    .bar-fill {
+      height: 100%;
+      background: var(--color-background-success, #22c55e);
+      width: 0%;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th, td {
+      text-align: left;
+      padding: 6px;
+      border-bottom: 1px solid var(--color-border-primary, #334155);
+      vertical-align: top;
+    }
+    .mono { font-family: monospace; }
+  </style>
+</head>
+<body>
+  <header class="hdr">
+    <div>
+      <h1 class="title">Kanche Enterprise Control Plane</h1>
+      <p class="sub" id="ws-label">Initializing SEP-1865 bridge...</p>
+    </div>
+    <div class="row">
+      <button class="btn" id="btn-refresh" type="button">Refresh</button>
+    </div>
+  </header>
+
+  <div id="err-banner" class="err-banner" role="alert"></div>
+
+  <section class="grid">
+    <div class="card">
+      <div class="lbl">Active GEW Slug</div>
+      <div class="val" id="kpi-slug">none</div>
+    </div>
+    <div class="card">
+      <div class="lbl">Task DAG Progress</div>
+      <div class="val" id="kpi-tasks">0 / 0</div>
+    </div>
+    <div class="card">
+      <div class="lbl">Always-On Rules</div>
+      <div class="val" id="kpi-always">0 / 3500 B</div>
+      <div class="bar-wrap"><div class="bar-fill" id="always-bar"></div></div>
+    </div>
+    <div class="card">
+      <div class="lbl">Audit Events</div>
+      <div class="val" id="kpi-audit">0</div>
+    </div>
+  </section>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab active" data-tab="gew" type="button">GEW Phases (P0-P9)</button>
+    <button class="tab" data-tab="tokens" type="button">Token Budget</button>
+    <button class="tab" data-tab="audit" type="button">Audit Trail</button>
+  </nav>
+
+  <section id="panel-gew" class="panel active"></section>
+  <section id="panel-tokens" class="panel"></section>
+  <section id="panel-audit" class="panel"></section>
+
+  <script>
+    (function () {
+      let rpcId = 1;
+      let canMessage = false;
+      let currentTelemetry = null;
+      const pending = new Map();
+
+      const errBanner = document.getElementById("err-banner");
+      function showError(msg) {
+        if (!msg) {
+          errBanner.textContent = "";
+          errBanner.classList.remove("show");
+          return;
+        }
+        errBanner.textContent = msg;
+        errBanner.classList.add("show");
+      }
+
+      function applyHostVariables(vars) {
+        if (!vars || typeof vars !== "object") return;
+        const root = document.documentElement.style;
+        for (const [k, v] of Object.entries(vars)) {
+          if (typeof v === "string") root.setProperty(k.startsWith("--") ? k : `--${k}`, v);
+        }
+      }
+
+      function postRpc(method, params) {
+        const id = rpcId++;
+        const payload = { jsonrpc: "2.0", id, method, params: params || {} };
+        return new Promise((resolve, reject) => {
+          pending.set(id, { resolve, reject });
+          window.parent.postMessage(payload, "*");
+        });
+      }
+
+      function postNotify(method, params) {
+        window.parent.postMessage({ jsonrpc: "2.0", method, params: params || {} }, "*");
+      }
+
+      async function callTool(name, args) {
+        showError("");
+        const res = await postRpc("tools/call", { name, arguments: args || {} });
+        if (res && res.isError) {
+          const msg = (res.content && res.content[0] && res.content[0].text) || "Tool call failed";
+          showError(msg);
+          throw new Error(msg);
+        }
+        return res;
+      }
+
+      function renderTelemetry(data) {
+        if (!data || typeof data !== "object") return;
+        currentTelemetry = data;
+        document.getElementById("ws-label").textContent = data.workspace_path || "workspace";
+
+        const gew = data.gew || {};
+        document.getElementById("kpi-slug").textContent = gew.slug || "none";
+        document.getElementById("kpi-tasks").textContent = `${gew.tasks_done || 0} / ${gew.tasks_total || 0}`;
+
+        const ta = data.token_audit || {};
+        const alwaysB = ta.always_on_bytes || 0;
+        const capB = ta.always_on_cap || 3500;
+        document.getElementById("kpi-always").textContent = `${alwaysB} / ${capB} B`;
+        document.getElementById("always-bar").style.width = `${Math.min(100, Math.round((alwaysB / capB) * 100))}%`;
+
+        const events = Array.isArray(data.audit_events) ? data.audit_events : [];
+        document.getElementById("kpi-audit").textContent = String(events.length);
+
+        const gewPanel = document.getElementById("panel-gew");
+        gewPanel.innerHTML = "";
+        (gew.phases || []).forEach((ph) => {
+          const item = document.createElement("div");
+          item.className = "phase-item";
+
+          const left = document.createElement("div");
+          left.className = "row";
+          const code = document.createElement("strong");
+          code.className = "mono";
+          code.textContent = ph.id;
+          const badge = document.createElement("span");
+          badge.className = `badge ${ph.status || "pending"}`;
+          badge.textContent = ph.status || "pending";
+          left.append(code, badge);
+
+          const actions = document.createElement("div");
+          actions.className = "row";
+
+          if (canMessage) {
+            const startBtn = document.createElement("button");
+            startBtn.type = "button";
+            startBtn.className = "btn btn-primary";
+            startBtn.textContent = `Start ${ph.id}`;
+            startBtn.onclick = async () => {
+              try {
+                await callTool("set_phase_control", {
+                  phase: ph.id,
+                  action: "start",
+                  slug: gew.slug || undefined,
+                  workspace_path: data.workspace_path,
+                });
+                const slugArg = gew.slug ? ` ${gew.slug}` : "";
+                await postRpc("ui/message", {
+                  role: "user",
+                  content: [{ type: "text", text: `/kanche-gew:graph-run${slugArg} --from=${ph.id} --until=${ph.id}` }],
+                });
+              } catch (e) {
+                showError(String(e.message || e));
+              }
+            };
+            actions.appendChild(startBtn);
+          }
+
+          const isStopped = ph.status === "stopped";
+          const toggleBtn = document.createElement("button");
+          toggleBtn.type = "button";
+          toggleBtn.className = isStopped ? "btn" : "btn btn-danger";
+          toggleBtn.textContent = isStopped ? `Resume ${ph.id}` : `Stop ${ph.id}`;
+          toggleBtn.onclick = async () => {
+            try {
+              await callTool("set_phase_control", {
+                phase: ph.id,
+                action: isStopped ? "resume" : "stop",
+                slug: gew.slug || undefined,
+                workspace_path: data.workspace_path,
+              });
+              const refreshed = await callTool("refresh_telemetry", { workspace_path: data.workspace_path });
+              if (refreshed && refreshed.structuredContent) renderTelemetry(refreshed.structuredContent);
+            } catch (e) {
+              showError(String(e.message || e));
+            }
+          };
+          actions.appendChild(toggleBtn);
+          item.append(left, actions);
+          gewPanel.appendChild(item);
+        });
+
+        const tokPanel = document.getElementById("panel-tokens");
+        const plugins = Array.isArray(ta.plugins) ? ta.plugins : [];
+        tokPanel.innerHTML = "";
+        const tbl = document.createElement("table");
+        tbl.innerHTML = "<thead><tr><th>Plugin</th><th>Always-On</th><th>Rules</th><th>Skills</th></tr></thead>";
+        const tb = document.createElement("tbody");
+        plugins.forEach((p) => {
+          const tr = document.createElement("tr");
+          [p.name, `${p.always_on_bytes} B`, `${p.rule_bytes} B`, `${p.skill_bytes} B`].forEach((v) => {
+            const td = document.createElement("td");
+            td.className = "mono";
+            td.textContent = v;
+            tr.appendChild(td);
+          });
+          tb.appendChild(tr);
+        });
+        tbl.appendChild(tb);
+        tokPanel.appendChild(tbl);
+
+        const audPanel = document.getElementById("panel-audit");
+        audPanel.innerHTML = "";
+        if (!events.length) {
+          audPanel.textContent = "No hook audit events recorded yet.";
+        } else {
+          const atbl = document.createElement("table");
+          atbl.innerHTML = "<thead><tr><th>Time</th><th>Decision</th><th>Hook / Tool</th><th>Reason</th></tr></thead>";
+          const atb = document.createElement("tbody");
+          events.forEach((ev) => {
+            const tr = document.createElement("tr");
+            const td1 = document.createElement("td");
+            td1.className = "mono";
+            td1.textContent = ev.ts || "";
+            const td2 = document.createElement("td");
+            td2.className = "mono";
+            td2.textContent = ev.decision || "";
+            const td3 = document.createElement("td");
+            td3.className = "mono";
+            td3.textContent = `${ev.hook || ""}/${ev.tool || ""}`;
+            const td4 = document.createElement("td");
+            td4.textContent = ev.reason || "";
+            tr.append(td1, td2, td3, td4);
+            atb.appendChild(tr);
+          });
+          atbl.appendChild(atb);
+          audPanel.appendChild(atbl);
+        }
+      }
+
+      window.addEventListener("message", (ev) => {
+        if (ev.source !== window.parent) return;
+        const msg = ev.data;
+        if (!msg || typeof msg !== "object") return;
+        if (msg.id && pending.has(msg.id)) {
+          const { resolve, reject } = pending.get(msg.id);
+          pending.delete(msg.id);
+          if (msg.error) reject(new Error(msg.error.message || "RPC error"));
+          else resolve(msg.result);
+          return;
+        }
+        if (msg.method === "ui/notifications/tool-result" && msg.params) {
+          if (msg.params.isError) {
+            const txt = (msg.params.content && msg.params.content[0] && msg.params.content[0].text) || "Tool error";
+            showError(txt);
+          } else if (msg.params.structuredContent) {
+            renderTelemetry(msg.params.structuredContent);
+          }
+        } else if (msg.method === "ui/notifications/host-context-changed" && msg.params) {
+          if (msg.params.styles && msg.params.styles.variables) {
+            applyHostVariables(msg.params.styles.variables);
+          }
+        }
+      });
+
+      document.querySelectorAll(".tab").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".tab").forEach((t) => t.classList.remove("active"));
+          document.querySelectorAll(".panel").forEach((p) => p.classList.remove("active"));
+          btn.classList.add("active");
+          document.getElementById(`panel-${btn.dataset.tab}`).classList.add("active");
+        });
+      });
+
+      document.getElementById("btn-refresh").addEventListener("click", async () => {
+        try {
+          const ws = currentTelemetry && currentTelemetry.workspace_path;
+          const res = await callTool("refresh_telemetry", ws ? { workspace_path: ws } : {});
+          if (res && res.structuredContent) renderTelemetry(res.structuredContent);
+        } catch (e) {
+          showError(String(e.message || e));
+        }
+      });
+
+      (async function init() {
+        try {
+          const initRes = await postRpc("ui/initialize", {
+            appInfo: { name: "Kanche Control Plane", version: "1.0.0" },
+            appCapabilities: {},
+            protocolVersion: "2026-01-26",
+          });
+          postNotify("ui/notifications/initialized", {});
+          const caps = (initRes && initRes.hostCapabilities) || {};
+          canMessage = Boolean(caps.message);
+          const ctx = (initRes && initRes.hostContext) || {};
+          if (ctx.styles && ctx.styles.variables) applyHostVariables(ctx.styles.variables);
+          const res = await callTool("refresh_telemetry", {});
+          if (res && res.structuredContent) renderTelemetry(res.structuredContent);
+        } catch (e) {
+          showError(`Bridge unavailable: ${e.message || e}`);
+        }
+      })();
+    })();
+  </script>
+</body>
+</html>
