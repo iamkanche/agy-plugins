@@ -1,4 +1,4 @@
-# Functional Specifications: Enterprise Modular 5-Plugin Suite (`kanche-v1-enterprise-suite`)
+# Functional Specifications: Enterprise Modular 6-Plugin Suite (`kanche-v1-enterprise-suite`)
 
 ## Context
 - **Driving Item:** [PBI-20261205-kanche-v1-enterprise-suite](../../backlog/enterprise/PBI-20261205-kanche-v1-enterprise-suite.md) (`v1.0.0`)
@@ -14,9 +14,10 @@
 ## Scope
 
 ### In Scope
-- **Modular 5-Plugin Topology:** Migrate `plugins/kanche/` into five cohesive plugins discovered via `.agents/plugins.json`:
+- **Modular 6-Plugin Topology:** Migrate `plugins/kanche/` into six cohesive plugins discovered via `.agents/plugins.json`:
   - `kanche-governance` (3 agents, 6 skills, hooks, rules, MCP App side-pane)
-  - `kanche-git-gh` (3 agents, 22 skills, `model_decision` SCM hard rules)
+  - `kanche-git` (1 agent, 13 skills, `model_decision` Git hard rules)
+  - `kanche-gh` (2 agents, 9 skills, `model_decision` GitHub hard rules)
   - `kanche-gew` (6 agents, 18 skills, `model_decision` loop-engineering rules)
   - `kanche-dev-qa` (9 agents, 10 skills, zero always-on rule overhead)
   - `kanche-sre-cloud` (2 agents, 2 skills, zero always-on rule overhead)
@@ -71,10 +72,10 @@
 
 ### Criteria (Given / When / Then)
 
-1. **AC-01 (5-Plugin Modular Discovery & Counts — Happy Path):** *(Maps to US-01, US-05)*
-   - **Given** `.agents/plugins.json` points to `plugins` and contains the five plugin directories `kanche-governance`, `kanche-git-gh`, `kanche-gew`, `kanche-dev-qa`, and `kanche-sre-cloud`
+1. **AC-01 (6-Plugin Modular Discovery & Counts — Happy Path):** *(Maps to US-01, US-05)*
+   - **Given** `.agents/plugins.json` points to `plugins` and contains the five plugin directories `kanche-governance`, `kanche-git`, `kanche-gh`, `kanche-gew`, `kanche-dev-qa`, and `kanche-sre-cloud`
    - **When** plugin discovery and `validate_plugin.py .` execute
-   - **Then** all 5 plugins load/validate cleanly with exact totals of `23` agents (`3` governance, `3` git-gh, `6` gew, `9` dev-qa, `2` sre-cloud) and `58` skills (`6` governance, `22` git-gh, `18` gew, `10` dev-qa, `2` sre-cloud), and zero duplicate skill or agent names exist across plugins.
+   - **Then** all 6 plugins load/validate cleanly with exact totals of `23` agents (`3` governance, `1` git, `2` gh, `6` gew, `9` dev-qa, `2` sre-cloud) and `58` skills (`6` governance, `13` git, `9` gh, `18` gew, `10` dev-qa, `2` sre-cloud), and zero duplicate skill or agent names exist across plugins.
 
 2. **AC-02 (Legacy `sdd-*` Removal & Clean References — Happy Path):** *(Maps to US-01)*
    - **Given** the v1.0.0 repository state
@@ -82,7 +83,7 @@
    - **Then** zero `sdd-*` skill directories or stale SDD alias arrays exist, cross-skill references resolve cleanly without pointing to retired `plugins/kanche/` paths, and retirement of legacy `plugins/kanche/` is gated behind interactive human confirmation.
 
 3. **AC-03 (Selective Plugin Toggling — Boundary):** *(Maps to US-01)*
-   - **Given** only `kanche-governance` and `kanche-git-gh` are enabled in a workspace (with `kanche-gew`, `kanche-dev-qa`, and `kanche-sre-cloud` disabled)
+   - **Given** only `kanche-governance`, `kanche-git`, and `kanche-gh` are enabled in a workspace (with `kanche-gew`, `kanche-dev-qa`, and `kanche-sre-cloud` disabled)
    - **When** governance hooks, `audit-log`, or git/gh workflows run
    - **Then** all enabled governance hooks, MCP Control Plane, and SCM workflows operate without failing due to missing optional sibling plugins, and disabled plugins contribute `0` skills and `0` rule tokens.
 
@@ -149,7 +150,7 @@
 16. **AC-16 (Catalog, Docs & Governance Files — Happy Path):** *(Maps to US-01, US-08)*
     - **Given** `v1.0.0` release documentation is inspected
     - **When** checking `index.html`, `README.md`, `SECURITY.md`, `CHANGELOG.md`, and `.github/CODEOWNERS`
-    - **Then** `index.html` passes `node --check` on embedded scripts and displays all 5 plugins, 23 agents, and 58 skills at `v1.0.0`; `README.md` reflects `.agents/plugins.json` and `~/.gemini/config/plugins/` without stale `marketplace.json` or `sdd-*` instructions; and security policy, changelog, and code-ownership files are present.
+    - **Then** `index.html` passes `node --check` on embedded scripts and displays all 6 plugins, 23 agents, and 58 skills at `v1.0.0`; `README.md` reflects `.agents/plugins.json` and `~/.gemini/config/plugins/` without stale `marketplace.json` or `sdd-*` instructions; and security policy, changelog, and code-ownership files are present.
 
 17. **AC-17 (Automated CI Pipeline & Test Suite — Happy Path & Error/Failure):** *(Maps to US-08)*
     - **Given** a pull request or push triggers `.github/workflows/ci.yml`
@@ -162,7 +163,7 @@
 
 | Entity | Status | Key Fields & Types | Relationships & Invariants / Constraints |
 |---|---|---|---|
-| **PluginBundle** | Changed (1 → 5) | `name`: enum(`kanche-governance`, `kanche-git-gh`, `kanche-gew`, `kanche-dev-qa`, `kanche-sre-cloud`), `version`: semver (`1.0.0`), `agents`: Agent[], `skills`: Skill[], `rules`: Rule[], `hooks?`: HookConfig, `mcp?`: McpConfig | One-level discovery under `plugins/kanche-*`. Total across suite: 5 bundles, 23 agents, 58 skills. Cross-plugin agent and skill names must be globally unique. |
+| **PluginBundle** | Changed (1 → 6) | `name`: enum(`kanche-governance`, `kanche-git`, `kanche-gh`, `kanche-gew`, `kanche-dev-qa`, `kanche-sre-cloud`), `version`: semver (`1.0.0`), `agents`: Agent[], `skills`: Skill[], `rules`: Rule[], `hooks?`: HookConfig, `mcp?`: McpConfig | One-level discovery under `plugins/kanche-*`. Total across suite: 6 bundles, 23 agents, 58 skills. Cross-plugin agent and skill names must be globally unique. |
 | **SkillDefinition** | Changed | `name`: string (slug), `plugin`: PluginBundle.name, `description`: string, `byte_size`: int, `references?`: Path[], `scripts?`: Path[] | `byte_size < 6,000` B per `SKILL.md`. Zero `sdd-*` skills allowed. Every referenced script/reference path must exist. |
 | **RuleDocument** | Changed | `path`: Path, `trigger`: enum(`always_on`, `model_decision`), `description?`: string, `byte_size`: int | Only `kanche-governance/rules/AGENTS.md` may be `always_on` (`< 3,500` B total across suite). Each `model_decision` rule `< 24,000` B. |
 | **HookAuditEvent** | New | `ts`: ISO-8601 string, `conversationId`: string, `stepIdx`: int, `hook`: string, `tool`: string, `cwd`: string, `decision`: enum(`deny`, `ask`, `force_ask`), `reason`: string | Appended as JSONL to `${PLUGIN_DATA}/audit.jsonl` (or `KANCHE_AUDIT_LOG_DIR`). Secret literals must be scrubbed prior to persistence. |
@@ -197,7 +198,7 @@
 1. **Legacy Namespace Migration & User Breaking-Change Policy:** Removing `plugins/kanche/` and renaming the plugin namespace from `/kanche:<skill>` to `/kanche-<domain>:<skill>` (plus deleting `sdd-*`) is a breaking slash-command change for existing v0.6.0 users.
    - *Proceeded Assumption:* Hard cutover in `v1.0.0` (documented in `CHANGELOG.md` and `README.md` with migration mapping), with no backward-compatibility shims or `sdd-*` aliases retained.
 2. **`.agents/plugins/marketplace.json` & `.docs/guidelines/*` Disposition:** Existing `.docs/guidelines/{product,tech,structure}.md` and `.agents/plugins/marketplace.json` reference single-plugin `kanche` (`v0.6.0`) and `sdd-*`.
-   - *Proceeded Assumption:* Updating `.docs/guidelines/*` and `.docs/product/*` occurs via GEW P7 (`/kanche-gew:graph-sync`), while `README.md` removes stale `marketplace.json` snippets in favor of `.agents/plugins.json`; clarify during P2/P7 if `.agents/plugins/marketplace.json` should be updated to list all 5 plugins or removed.
+   - *Proceeded Assumption:* Updating `.docs/guidelines/*` and `.docs/product/*` occurs via GEW P7 (`/kanche-gew:graph-sync`), while `README.md` removes stale `marketplace.json` snippets in favor of `.agents/plugins.json`; clarify during P2/P7 if `.agents/plugins/marketplace.json` should be updated to list all 6 plugins or removed.
 3. **Audit Log Retention / Rotation (`${PLUGIN_DATA}/audit.jsonl`):** Unbounded JSONL appends can grow over long-lived enterprise workstations.
    - *Proceeded Assumption:* `v1.0.0` appends to `${PLUGIN_DATA}/audit.jsonl` and displays the latest 50 events in the Control Plane without automatic rotation/deletion (avoiding silent audit truncation); size-based rotation can be evaluated post-v1.0.0.
 4. **Workspace Scoping for `KANCHE_HOOK_FAIL_MODE=allow`:** The plan notes `KANCHE_HOOK_FAIL_MODE=deny|ask|allow`. Allowing `allow` via environment variable could weaken enterprise zero-trust guarantees if untrusted code modifies shell environment.

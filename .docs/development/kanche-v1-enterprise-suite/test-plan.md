@@ -1,4 +1,4 @@
-# Test Plan: Enterprise Modular 5-Plugin Suite (`kanche-v1-enterprise-suite`)
+# Test Plan: Enterprise Modular 6-Plugin Suite (`kanche-v1-enterprise-suite`)
 
 ## 1. Test Strategy & Framework Alignment
 - **Runtime Constraint:** Zero third-party `pip` dependencies; all Python unit/integration tests run offline via Python 3 standard library `unittest` (`tests/test_*.py`) using `tempfile.TemporaryDirectory`, `subprocess.run`, and `unittest.mock` / env overrides.
@@ -11,7 +11,7 @@
 
 | AC | Test File / Gate | Test Type | Key Scenarios Covered |
 |---|---|---|---|
-| **AC-01** | `tests/test_validators_and_scanners.py` | Integration | 5 plugins, 23 agents, 58 skills, zero duplicate names |
+| **AC-01** | `tests/test_validators_and_scanners.py` | Integration | 6 plugins, 23 agents, 58 skills, zero duplicate names |
 | **AC-02** | `tests/test_validators_and_scanners.py` | Integration | Zero `sdd-*` dirs/catalog entries, zero stale `plugins/kanche/` refs |
 | **AC-03** | `tests/test_mcp_control_plane.py`, `tests/test_validators_and_scanners.py` | Unit/Integ | Governance+git-gh only workspace; missing sibling plugins yield `0` counts |
 | **AC-04** | `tests/test_validators_and_scanners.py` | Integration | `token_audit.py --check` passes (`<3500` B always-on, `<24000` rule, `<6000` skill) |

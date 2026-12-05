@@ -62,5 +62,5 @@
 ---
 
 ## 3. Repository Manifest Deltas (Config-as-Data)
-- `.agents/plugins/marketplace.json`: Updated from 1 plugin entry (`kanche`) to 5 entries (`kanche-governance`, `kanche-git-gh`, `kanche-gew`, `kanche-dev-qa`, `kanche-sre-cloud`) pointing to `plugins/kanche-*`.
+- `.agents/plugins/marketplace.json`: Updated from 1 plugin entry (`kanche`) to 6 entries (`kanche-governance`, `kanche-git`, `kanche-gh`, `kanche-gew`, `kanche-dev-qa`, `kanche-sre-cloud`) pointing to `plugins/kanche-*`.
 - `plugins/kanche-*/plugin.json`: 5 manifests at `"version": "1.0.0"`, strictly matching `ALLOWED_PLUGIN_KEYS` in `validate_plugin.py`.

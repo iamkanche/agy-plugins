@@ -138,4 +138,4 @@ Transport: Newline-delimited JSON-RPC 2.0 over `stdin`/`stdout` (Python 3 stdlib
 
 ## 4. Slash Command Namespace Delta (Breaking Cutover in `v1.0.0`)
 - **Removed:** `/kanche:sdd-run`, `/kanche:sdd-continue`, `/kanche:sdd-init`, `/kanche:sdd-init-update`, `/kanche:sdd-steering`, `/kanche:sdd-sync`.
-- **Renamed Namespace:** `/kanche:<skill>` -> `/kanche-<domain>:<skill>` across `kanche-governance` (`6`), `kanche-git-gh` (`22`), `kanche-gew` (`18`), `kanche-dev-qa` (`10`), `kanche-sre-cloud` (`2`).
+- **Renamed Namespace:** `/kanche:<skill>` -> `/kanche-<domain>:<skill>` across `kanche-governance` (`6`), `kanche-git` (`13`), `kanche-gh` (`9`), `kanche-gew` (`18`), `kanche-dev-qa` (`10`), `kanche-sre-cloud` (`2`).

@@ -1,0 +1,47 @@
+name: Enterprise Plugin CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Validate 5-plugin manifests and catalog parity
+        run: python3 -B plugins/kanche-governance/skills/plugin-validate/scripts/validate_plugin.py .
+
+      - name: Run AST and import graph health gate
+        run: python3 -B plugins/kanche-dev-qa/skills/qa-validate/scripts/graph_health.py .
+
+      - name: Run deterministic SAST and secret scan
+        run: python3 -B plugins/kanche-governance/skills/security-scan/scripts/security_scan.py . --json
+
+      - name: Run SBOM and lockfile audit
+        run: python3 -B plugins/kanche-governance/skills/sbom-audit/scripts/sbom_check.py . --json
+
+      - name: Enforce per-turn token budget caps
+        run: python3 -B plugins/kanche-governance/skills/token-optimize/scripts/token_audit.py . --check
+
+      - name: Run stdlib unit and integration tests
+        run: python3 -B -m unittest discover -s tests -v
+
+      - name: Verify embedded JS syntax
+        run: >
+          python3 -B -c 'import re, pathlib, subprocess;
+          [subprocess.run(["node", "--check", "-"], input=m.encode(), check=True)
+          for p in ["index.html", "plugins/kanche-governance/ui/dashboard.html"]
+          for m in re.findall(r"<script[^>]*>([\s\S]*?)</script>", pathlib.Path(p).read_text())]'

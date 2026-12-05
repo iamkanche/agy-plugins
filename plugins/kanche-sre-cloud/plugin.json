@@ -1,0 +1,16 @@
+{
+  "name": "kanche-sre-cloud",
+  "displayName": "Kanche SRE Incident & Cloud/FinOps",
+  "version": "1.0.0",
+  "description": "Day-2 production incident triage, blameless postmortems, Terraform/Kubernetes/Docker IaC security review, and cloud FinOps cost optimization.",
+  "homepage": "https://iamkanche.github.io/agy-plugins/",
+  "repository": "https://github.com/iamkanche/agy-plugins",
+  "author": {
+    "name": "iamkanche",
+    "url": "https://github.com/iamkanche"
+  },
+  "suggestedPrompts": [
+    "Triage a production incident and draft a postmortem with /kanche-sre-cloud:incident-response",
+    "Audit Terraform, Kubernetes, and Dockerfile configs with /kanche-sre-cloud:iac-review"
+  ]
+}

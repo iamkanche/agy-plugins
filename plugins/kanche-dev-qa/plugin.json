@@ -1,0 +1,17 @@
+{
+  "name": "kanche-dev-qa",
+  "displayName": "Kanche Build, Data, Perf & QA",
+  "version": "1.0.0",
+  "description": "Specialized implementation, code simplification, deep code/QA reviews, database migrations, root-cause debugging, performance benchmarking, and AST graph health validation.",
+  "homepage": "https://iamkanche.github.io/agy-plugins/",
+  "repository": "https://github.com/iamkanche/agy-plugins",
+  "author": {
+    "name": "iamkanche",
+    "url": "https://github.com/iamkanche"
+  },
+  "suggestedPrompts": [
+    "Implement the topological task manifest incrementally with /kanche-dev-qa:code-implement",
+    "Run AST graph health and QA checks with /kanche-dev-qa:qa-validate",
+    "Profile hot paths and N+1 queries with /kanche-dev-qa:perf-benchmark"
+  ]
+}

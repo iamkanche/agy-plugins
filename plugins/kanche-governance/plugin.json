@@ -1,0 +1,17 @@
+{
+  "name": "kanche-governance",
+  "displayName": "Kanche Governance & Control Plane",
+  "version": "1.0.0",
+  "description": "Zero-trust fail-closed PreToolUse hooks, DLP exfiltration guards, scrubbed JSONL audit trail, SBOM/SAST security scanning, token economy gates, and Antigravity 2.0 MCP App Side-Pane Control Plane.",
+  "homepage": "https://iamkanche.github.io/agy-plugins/",
+  "repository": "https://github.com/iamkanche/agy-plugins",
+  "author": {
+    "name": "iamkanche",
+    "url": "https://github.com/iamkanche"
+  },
+  "suggestedPrompts": [
+    "Open the Kanche Control Plane side pane to inspect GEW progress, token budgets, and audit logs",
+    "Run /kanche-governance:security-scan and /kanche-governance:sbom-audit on this repository",
+    "Audit per-turn context token budgets with /kanche-governance:token-optimize"
+  ]
+}

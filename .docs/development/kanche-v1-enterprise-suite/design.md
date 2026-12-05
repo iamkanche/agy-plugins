@@ -1,4 +1,4 @@
-# System Design: Enterprise Modular 5-Plugin Suite (`kanche-v1-enterprise-suite`)
+# System Design: Enterprise Modular 6-Plugin Suite (`kanche-v1-enterprise-suite`)
 
 ## Approach
 
@@ -34,7 +34,8 @@ flowchart LR
     end
 
     subgraph Siblings["Optional Sibling Plugins"]
-        GIT["kanche-git-gh (3 agents, 22 skills)"]
+        GIT["kanche-git (1 agent, 13 skills)"]
+        GH["kanche-gh (2 agents, 9 skills)"]
         GEW["kanche-gew (6 agents, 18 skills)"]
         DEV["kanche-dev-qa (9 agents, 10 skills)"]
         SRE["kanche-sre-cloud (2 agents, 2 skills)"]
@@ -53,15 +54,16 @@ flowchart LR
 
 ## Components
 
-### 1. Modular 5-Plugin Topology & Legacy Cutover (`plugins/kanche-*`)
+### 1. Modular 6-Plugin Topology & Legacy Cutover (`plugins/kanche-*`)
 - **Responsibility:** Isolate capabilities into 5 cohesive bundles discovered via `.agents/plugins.json`, eliminate 6 `sdd-*` forwarders, and update cross-skill references (including `.agents/plugins/marketplace.json`, `README.md`, `index.html`).
 - **Layout & Ownership:**
   - `plugins/kanche-governance/` — `3` agents (`security-engineer`, `compliance-auditor`, `token-optimizer`), `6` skills (`security-scan`, `sbom-audit`, `compliance-check`, `audit-log`, `token-optimize`, `plugin-validate`), `hooks.json`, `mcp_config.json`, `rules/AGENTS.md` (`always_on`) + `4` `model_decision` rules (`destructive-safety.md`, `token-optimization.md`, `workflow-gating.md`, `output-language.md`).
-  - `plugins/kanche-git-gh/` — `3` agents (`git-operator`, `gh-operator`, `devops`), `22` skills (`13` `git-*`, `8` `gh-cli-*`, `release-notes`), `1` `model_decision` rule (`git-gh-hard-rules.md`).
+  - `plugins/kanche-git/` — `1` agent (`git-operator`), `13` skills (`commit`, `push`, `branch-create`, etc.), `1` `model_decision` rule (`git-hard-rules.md`).
+  - `plugins/kanche-gh/` — `2` agents (`gh-operator`, `devops`), `9` skills (`pr-create`, `pr-review`, `ci`, `issue`, `release-notes`, etc.), `1` `model_decision` rule (`gh-hard-rules.md`).
   - `plugins/kanche-gew/` — `6` agents (`researcher`, `analyst`, `architect`, `designer`, `planner`, `scrum-master`), `18` skills (`6` `graph-*`, `team-swarm`, `scrum-pbi-create`, `design-grill`, `design-specs`, `design-specs-review`, `design-init`, `design-adr`, `design-review`, `ui-design-stitch`, `api-contract`, `planner-tasks`, `planner-review`), `1` `model_decision` rule (`loop-engineering.md`). `graph-run/SKILL.md` delegates phase details to `references/phases-p0-p9.md`; `team-swarm/scripts/gew_dag_runner.py` provides the `run_workflow` DAG runner template.
   - `plugins/kanche-dev-qa/` — `9` agents (`coder`, `frontend-expert`, `backend-expert`, `data-architect`, `debugger`, `perf-profiler`, `reviewer`, `tester`, `validator`), `10` skills (`code-implement`, `code-simplify`, `code-review`, `db-migrate`, `debug-rca`, `perf-benchmark`, `qa-test-plan`, `test-data`, `qa-review`, `qa-validate`), `0` rules. Hosts `qa-validate/scripts/graph_health.py`.
   - `plugins/kanche-sre-cloud/` — `2` agents (`sre-incident`, `cloud-infra`), `2` skills (`incident-response`, `iac-review`), `0` rules.
-- **Collaborators:** `validate_plugin.py` enforces unique agent/skill names across all 5 bundles (`5` plugins, `23` agents, `58` skills) and `index.html` parity.
+- **Collaborators:** `validate_plugin.py` enforces unique agent/skill names across all 6 bundles (`5` plugins, `23` agents, `58` skills) and `index.html` parity.
 
 ### 2. Fail-Closed Hooks, DLP & Audit Logger (`plugins/kanche-governance/hooks/`)
 - **`audit_logger.py`**
@@ -126,7 +128,7 @@ flowchart LR
 - **Repository Metadata & Manifests:**
   - `plugins/kanche/` split into `plugins/kanche-{governance,git-gh,gew,dev-qa,sre-cloud}/`, each with its own `plugin.json` (`version: "1.0.0"`).
   - `.agents/plugins/marketplace.json` updated from 1 `kanche` entry to 5 `kanche-*` entries (preserving marketplace compatibility alongside `.agents/plugins.json`).
-  - `index.html` JS catalog arrays (`*Commands`, `agentsData`, plugin metadata) updated to reflect 5 plugins, 23 agents, 58 skills, zero `sdd-*` entries.
+  - `index.html` JS catalog arrays (`*Commands`, `agentsData`, plugin metadata) updated to reflect 6 plugins, 23 agents, 58 skills, zero `sdd-*` entries.
 
 ## Alternatives
 
