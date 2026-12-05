@@ -22,8 +22,9 @@ description: Orchestrate parallel kanche specialists across DAG tiers or workstr
 5. Merge/land each `share` workspace back cleanly before `kill`ing workers.
 
 ### Option B — Dynamic Python `run_workflow`
-1. Write a Python script using `phase()`, `parallel()`, `pipeline()`, and `agent(..., workspace="share", model="flash")` to run `[P]` tasks concurrently per DAG tier, followed by `reviewer` verdict checks.
-2. Execute via `run_workflow` tool.
+1. Inspect `gew-state.json` phase overrides and parse DAG tiers with `scripts/gew_dag_runner.py --phase P4 --tasks .docs/development/<slug>/tasks.md`.
+2. Write a Python script using `phase()`, `parallel()`, `pipeline()`, and `agent(..., workspace="share", model="flash")` to run `[P]` tasks concurrently per DAG tier, followed by `reviewer` verdict checks.
+3. Execute via `run_workflow` tool.
 
 ## Rules
 

@@ -361,6 +361,7 @@
       }
 
       window.addEventListener("message", (ev) => {
+        if (ev.source !== window.parent) return;
         const msg = ev.data;
         if (!msg || typeof msg !== "object") return;
         if (msg.id && pending.has(msg.id)) {

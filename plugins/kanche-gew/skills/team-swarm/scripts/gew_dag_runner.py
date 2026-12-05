@@ -65,3 +65,32 @@ def parse_tasks_by_tier(tasks_md_path: Path) -> dict[int, list[dict[str, Any]]]:
                 }
             )
     return tiers
+
+
+def main(argv: list[str] | None = None) -> int:
+    import argparse
+    import sys
+
+    parser = argparse.ArgumentParser(description="GEW DAG runner & phase-control checker")
+    parser.add_argument("--phase", default="P4")
+    parser.add_argument("--tasks", default=None, help="Path to tasks.md")
+    parser.add_argument("--workspace", default=None)
+    parser.add_argument("--slug", default=None)
+    parser.add_argument("--data-dir", default=None)
+    ns = parser.parse_args(argv)
+
+    ctrl = check_phase_control(ns.phase, ns.workspace, ns.slug, ns.data_dir)
+    out: dict[str, Any] = {"phase_control": ctrl}
+    if ns.tasks:
+        tpath = Path(ns.tasks)
+        if tpath.is_file():
+            out["tiers"] = parse_tasks_by_tier(tpath)
+    sys.stdout.write(json.dumps(out, indent=2) + "\n")
+    return 2 if ctrl.get("blocked") else 0
+
+
+if __name__ == "__main__":
+    import sys
+
+    sys.exit(main())
+

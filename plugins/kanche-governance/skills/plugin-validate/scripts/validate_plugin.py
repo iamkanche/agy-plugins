@@ -332,6 +332,9 @@ def validate(repo_root: Path) -> tuple[list[str], list[str], dict[str, int]]:
             errors.append(f"index.html: missing skills from catalog: {missing_in_html}")
         if extra_in_html:
             errors.append(f"index.html: unknown skills in catalog: {extra_in_html}")
+        for rel_asset in sorted(set(re.findall(r'(?:path|inspectorUrl):\s*"(plugins/[^"]+)"', html))):
+            if not (repo_root / rel_asset).is_file():
+                errors.append(f"index.html: broken path reference '{rel_asset}'")
 
         agents_block_match = re.search(r"const agentsData = \[(.*?)\];", html, re.DOTALL)
         if agents_block_match:
