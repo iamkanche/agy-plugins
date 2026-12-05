@@ -3,6 +3,7 @@
   "displayName": "Kanche Graph Engineering Workflow (GEW)",
   "version": "1.0.0",
   "description": "10-phase Graph Engineering Workflow (P0-P9), parallel team-swarm DAG orchestration, Scrum PBIs, adversarial design grilling, ADRs, API contracts, and Stitch UI specifications.",
+  "logo": "assets/logo.svg",
   "homepage": "https://iamkanche.github.io/agy-plugins/",
   "repository": "https://github.com/iamkanche/agy-plugins",
   "author": {

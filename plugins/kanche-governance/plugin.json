@@ -3,6 +3,7 @@
   "displayName": "Kanche Governance & Control Plane",
   "version": "1.0.0",
   "description": "Zero-trust fail-closed PreToolUse hooks, DLP exfiltration guards, scrubbed JSONL audit trail, SBOM/SAST security scanning, token economy gates, and Antigravity 2.0 MCP App Side-Pane Control Plane.",
+  "logo": "assets/logo.svg",
   "homepage": "https://iamkanche.github.io/agy-plugins/",
   "repository": "https://github.com/iamkanche/agy-plugins",
   "author": {

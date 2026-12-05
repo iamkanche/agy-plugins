@@ -3,6 +3,7 @@
   "displayName": "Kanche GitHub CLI Automation",
   "version": "1.0.0",
   "description": "GitHub PR, Issue, CI inspection, headRefOid-anchored inline review automation, and Conventional Changelog release notes (9 skills).",
+  "logo": "assets/logo.svg",
   "homepage": "https://iamkanche.github.io/agy-plugins/",
   "repository": "https://github.com/iamkanche/agy-plugins",
   "author": {

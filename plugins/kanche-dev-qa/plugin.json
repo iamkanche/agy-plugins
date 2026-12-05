@@ -3,6 +3,7 @@
   "displayName": "Kanche Build, Data, Perf & QA",
   "version": "1.0.0",
   "description": "Specialized implementation, code simplification, deep code/QA reviews, database migrations, root-cause debugging, performance benchmarking, and AST graph health validation.",
+  "logo": "assets/logo.svg",
   "homepage": "https://iamkanche.github.io/agy-plugins/",
   "repository": "https://github.com/iamkanche/agy-plugins",
   "author": {
