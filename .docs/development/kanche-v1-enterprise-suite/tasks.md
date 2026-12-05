@@ -81,7 +81,7 @@
   - Create `.github/workflows/ci.yml` executing `validate_plugin.py .`, `graph_health.py .`, `security_scan.py .`, `token_audit.py . --check`, `python3 -B -m unittest discover -s tests -v`, and `node --check` on embedded `index.html` and `dashboard.html` JS.
 - [x] **T3.6 — Human-Gated Retirement of Legacy `plugins/kanche/`** *(AC-02 | Component 1)*
   - Present interactive confirmation via `ask_question` before removing `plugins/kanche/` (`rm -rf plugins/kanche/`), ensuring all 5 `plugins/kanche-*` bundles pass `validate_plugin.py .` and `graph_health.py .` first.
-- [x] **T3.7 — Execute Full Verification Checkpoint & Browser UI Validation** *(AC-01..AC-17)*
+- [ ] **T3.7 — Execute Full Verification Checkpoint & Browser UI Validation** *(AC-01..AC-17)*
   - Run all CLI gates, stdlib `unittest` suite, JS syntax checks, and Playwright MCP / Chrome DevTools verification of `index.html` and `plugins/kanche-governance/ui/dashboard.html` (zero console errors, SEP-1865 handshake/theme & inline error verification).
 
 ---

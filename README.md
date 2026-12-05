@@ -53,7 +53,7 @@ Antigravity scans `"path": "plugins"` one level deep:
 Sync any subset (or all 6) `plugins/kanche-*` directories into `~/.gemini/config/plugins/`:
 ```bash
 for p in kanche-governance kanche-git kanche-gh kanche-gew kanche-dev-qa kanche-sre-cloud; do
-  rsync -a --delete "plugins/$p/" "$HOME/.gemini/config/plugins/$p/"
+  rsync -a "plugins/$p/" "$HOME/.gemini/config/plugins/$p/"
 done
 ```
 

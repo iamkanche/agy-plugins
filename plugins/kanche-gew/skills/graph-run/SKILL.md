@@ -30,4 +30,4 @@ Before entering each phase `P0`..`P9`, inspect `${PLUGIN_DATA}/gew-state.json` f
 8. **P7 Graph Sync:** `/kanche-gew:graph-sync` → Gated dev cleanup → Gated commit/push.
 9. **P8–P9 Human Review & Merge:** Interactive checklist → Gated `/kanche-gh:pr-merge` + optional release tags.
 
-Read [references/phases-p0-p9.md](references/phases-p0-p9.md) when executing detailed phase steps.
+Read [references/phases-p0-p9.md](references/phases-p0-p9.md) for detailed phase steps and [references/goal-and-parallel.md](references/goal-and-parallel.md) for `/goal` mode, `run_workflow` / `team-swarm` parallel execution, and Done criteria.

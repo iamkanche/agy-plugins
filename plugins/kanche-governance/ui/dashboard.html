@@ -320,7 +320,12 @@
         const tb = document.createElement("tbody");
         plugins.forEach((p) => {
           const tr = document.createElement("tr");
-          tr.innerHTML = `<td class="mono">${p.name}</td><td class="mono">${p.always_on_bytes} B</td><td class="mono">${p.rule_bytes} B</td><td class="mono">${p.skill_bytes} B</td>`;
+          [p.name, `${p.always_on_bytes} B`, `${p.rule_bytes} B`, `${p.skill_bytes} B`].forEach((v) => {
+            const td = document.createElement("td");
+            td.className = "mono";
+            td.textContent = v;
+            tr.appendChild(td);
+          });
           tb.appendChild(tr);
         });
         tbl.appendChild(tb);

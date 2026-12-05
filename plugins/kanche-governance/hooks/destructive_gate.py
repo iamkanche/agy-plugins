@@ -598,7 +598,7 @@ def evaluate_command(cmd: str, cwd: str) -> tuple[str, str | None]:
         chunk_segs = split_segments(chunk)
         if "|" in chunk:
             seg_progs = [Path(u[0]).name for u, _ in (unwrap_command_with_cwd(s, effective_cwd) for s in chunk_segs) if u]
-            if any(p in {"nc", "ncat"} for p in seg_progs) and _chunk_has_sensitive_ref(chunk):
+            if any(p in {"curl", "wget", "nc", "ncat", "ssh", "scp", "sftp", "rsync", "socat"} for p in seg_progs) and _chunk_has_sensitive_ref(chunk):
                 return "deny", "Blocked piping sensitive credential file to network utility per DLP policy."
 
         for sub_cmd in extract_command_substitutions(chunk):

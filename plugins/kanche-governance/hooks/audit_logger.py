@@ -98,7 +98,8 @@ def log_audit_event(event: dict[str, Any], data_dir: Path | str | None = None) -
     target = resolve_audit_log_path(data_dir)
     try:
         target.parent.mkdir(parents=True, exist_ok=True)
-        with target.open("a", encoding="utf-8") as fh:
+        fd = os.open(target, os.O_WRONLY | os.O_APPEND | os.O_CREAT, 0o600)
+        with os.fdopen(fd, "a", encoding="utf-8") as fh:
             fh.write(json.dumps(record, ensure_ascii=False) + "\n")
         return True
     except OSError:

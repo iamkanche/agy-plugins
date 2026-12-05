@@ -1,11 +1,11 @@
 ---
 name: graph-continue
-description: Resume the Graph Engineering Workflow at the phase inferred from on-disk graph state orchestrating the full 19-agent team.
+description: Resume the Graph Engineering Workflow at the phase inferred from on-disk graph state orchestrating the full 23-agent team.
 ---
 
 # /kanche-gew:graph-continue
 
-**Summary.** Resume the Graph Engineering Workflow at the phase inferred from on-disk state, orchestrating the 19-agent team forward under `rules/destructive-safety.md` and `hooks.json`.
+**Summary.** Resume the Graph Engineering Workflow at the phase inferred from on-disk state, orchestrating the 23-agent team forward under `rules/destructive-safety.md` and `hooks.json`.
 
 ## Inputs
 
@@ -32,7 +32,7 @@ Evaluate signals in order:
 
 ### 2. Resume Workflow
 
-Resume remaining phases delegating to the 19-agent team:
+Resume remaining phases delegating to the 23-agent team:
 - **P1 Specs**: `@analyst` & `@scrum-master` (`/kanche-gew:design-grill` → loop ≤3x [`/kanche-gew:design-specs` ↔ `/kanche-gew:design-specs-review`]).
 - **P2 Architecture**: `@architect`, `@data-architect` & `@designer` (loop ≤3x [`/kanche-gew:design-init`, `/kanche-gew:design-adr` & `/kanche-gew:ui-design-stitch` ↔ `/kanche-gew:design-review`]).
 - **P3 Task DAG & Test Plan**: `@planner` & `@tester` (loop ≤3x [`/kanche-gew:planner-tasks`, `/kanche-dev-qa:qa-test-plan` & `/kanche-dev-qa:test-data` ↔ `/kanche-gew:planner-review`]) → Gated Docs Commit (`/kanche-git:commit`).

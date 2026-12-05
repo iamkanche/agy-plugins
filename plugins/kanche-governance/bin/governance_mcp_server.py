@@ -129,7 +129,11 @@ def _scan_token_audit(ws_root: Path, plugin_root: Path) -> dict[str, Any]:
     if not plugins_dir.is_dir():
         plugins_dir = plugin_root.parent
     bundle_dirs = sorted(
-        [d for d in plugins_dir.iterdir() if d.is_dir() and d.name.startswith("kanche-") and (d / "plugin.json").is_file()]
+        [
+            d
+            for d in plugins_dir.iterdir()
+            if d.is_dir() and re.match(r"^kanche-[a-z0-9-]+$", d.name) and (d / "plugin.json").is_file()
+        ]
     ) if plugins_dir.is_dir() else []
 
     always_on_bytes = 0

@@ -3,7 +3,7 @@ name: plugin-validate
 description: Validate Antigravity plugin structure, plugin.json schema, agents/*.md tools, rules triggers, hooks.json, skills, and index.html parity.
 ---
 
-# /kanche:plugin-validate
+# /kanche-governance:plugin-validate
 
 **Summary.** Run deterministic structural and schema checks across an Antigravity plugin repository (`@validator`, `agents/validator.md`).
 
@@ -15,9 +15,9 @@ description: Validate Antigravity plugin structure, plugin.json schema, agents/*
 
 1. **Execute Validator Script:** Run [validate_plugin.py](./scripts/validate_plugin.py):
    ```bash
-   python3 plugins/kanche/skills/plugin-validate/scripts/validate_plugin.py .
+   python3 -B plugins/kanche-governance/skills/plugin-validate/scripts/validate_plugin.py .
    ```
-   (Fallback to `~/.gemini/config/plugins/kanche/skills/plugin-validate/scripts/validate_plugin.py .` when invoked outside `agy-plugins`.)
+   (Fallback to `~/.gemini/config/plugins/kanche-governance/skills/plugin-validate/scripts/validate_plugin.py .` when invoked outside `agy-plugins`.)
 2. **Audit Checks Performed:**
    - `plugin.json`: valid JSON, strictly allowed top-level fields only, valid `logo` path, `suggestedPrompts` count `<= 3`.
    - `hooks.json`: valid JSON and referenced hook scripts exist.

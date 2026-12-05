@@ -98,7 +98,7 @@ def main() -> int:
             name = Path(str(raw_path)).name
             return emit(
                 "deny",
-                f"Blocked writing sensitive credential/env file '{name}' per git-gh-hard-rules.md.",
+                f"Blocked writing sensitive credential/env file '{name}' per git-hard-rules.md.",
                 payload,
             )
 
@@ -107,7 +107,7 @@ def main() -> int:
                 if pat.search(chunk):
                     return emit(
                         "deny",
-                        f"Blocked writing potential {label} in '{raw_path or 'file'}' per git-gh-hard-rules.md.",
+                        f"Blocked writing potential {label} in '{raw_path or 'file'}' per git-hard-rules.md.",
                         payload,
                     )
 
