@@ -223,6 +223,53 @@ class TestMcpControlPlane(unittest.TestCase):
             self.assertEqual(sc7["gew"]["slug"], "beta")
             self.assertIn("agent_bytes", sc7["token_audit"]["plugins"][0])
 
+    def test_slug_git_isolation_and_nonexistent_workspace_guard(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp_data, tempfile.TemporaryDirectory() as tmp_ws:
+            data_dir = Path(tmp_data)
+            ws = Path(tmp_ws).resolve()
+            subprocess.run(["git", "-C", str(ws), "init", "-b", "main"], check=True, capture_output=True)
+            subprocess.run(["git", "-C", str(ws), "config", "user.email", "test@example.com"], check=True, capture_output=True)
+            subprocess.run(["git", "-C", str(ws), "config", "user.name", "Test"], check=True, capture_output=True)
+            (ws / "README.md").write_text("hi\n", encoding="utf-8")
+            subprocess.run(["git", "-C", str(ws), "add", "README.md"], check=True, capture_output=True)
+            subprocess.run(["git", "-C", str(ws), "commit", "--no-gpg-sign", "-m", "init"], check=True, capture_output=True)
+
+            # Merge feat/feat-a-v2 into main, and keep feat/active checked out with a commit
+            subprocess.run(["git", "-C", str(ws), "checkout", "-b", "feat/feat-a-v2"], check=True, capture_output=True)
+            (ws / "v2.txt").write_text("v2\n", encoding="utf-8")
+            subprocess.run(["git", "-C", str(ws), "add", "v2.txt"], check=True, capture_output=True)
+            subprocess.run(["git", "-C", str(ws), "commit", "--no-gpg-sign", "-m", "feat: feat-a-v2"], check=True, capture_output=True)
+            subprocess.run(["git", "-C", str(ws), "checkout", "main"], check=True, capture_output=True)
+            subprocess.run(["git", "-C", str(ws), "merge", "--no-ff", "--no-gpg-sign", "feat/feat-a-v2", "-m", "Merge feat/feat-a-v2"], check=True, capture_output=True)
+            subprocess.run(["git", "-C", str(ws), "checkout", "-b", "feat/active"], check=True, capture_output=True)
+            (ws / "active.txt").write_text("a\n", encoding="utf-8")
+            subprocess.run(["git", "-C", str(ws), "add", "active.txt"], check=True, capture_output=True)
+            subprocess.run(["git", "-C", str(ws), "commit", "--no-gpg-sign", "-m", "wip"], check=True, capture_output=True)
+
+            for slug in ("feat-a", "active", "other-slug"):
+                sdir = ws / ".docs" / "development" / slug
+                sdir.mkdir(parents=True)
+                (sdir / "specs.md").write_text(f"# {slug}\n", encoding="utf-8")
+
+            missing_ws = ws / "does-not-exist"
+            resps = call_mcp_session(
+                [
+                    {"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": "refresh_telemetry", "arguments": {"workspace_path": str(ws), "slug": "feat-a", "remember": True}}},
+                    {"jsonrpc": "2.0", "id": 2, "method": "tools/call", "params": {"name": "refresh_telemetry", "arguments": {"workspace_path": str(ws), "slug": "other-slug"}}},
+                    {"jsonrpc": "2.0", "id": 3, "method": "tools/call", "params": {"name": "set_phase_control", "arguments": {"phase": "P4", "action": "stop", "workspace_path": str(missing_ws)}}},
+                    {"jsonrpc": "2.0", "id": 4, "method": "tools/call", "params": {"name": "open_control_plane", "arguments": {}}},
+                ],
+                data_dir,
+            )
+            sc_feata = resps[0]["result"]["structuredContent"]
+            sc_other = resps[1]["result"]["structuredContent"]
+            self.assertFalse(sc_feata["gew"]["artifacts"]["branch_merged"])
+            self.assertFalse(sc_other["gew"]["artifacts"]["branch_merged"])
+            self.assertFalse(sc_other["gew"]["artifacts"]["branch_pushed"])
+            # Non-existent workspace_path passed to set_phase_control must not clobber last_workspace
+            sc_default = resps[3]["result"]["structuredContent"]
+            self.assertEqual(sc_default["workspace_path"], str(ws))
+
 
 if __name__ == "__main__":
     unittest.main()

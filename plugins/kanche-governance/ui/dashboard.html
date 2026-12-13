@@ -385,7 +385,7 @@
         const wsPath = data.workspace_path || "";
         const events = rawEvents.filter((ev) => {
           if (auditDecisionFilter !== "all" && ev.decision !== auditDecisionFilter) return false;
-          if (auditWsOnly && wsPath && ev.cwd && ev.cwd !== wsPath && !ev.cwd.startsWith(`${wsPath}/`)) return false;
+          if (auditWsOnly && wsPath && (!ev.cwd || (ev.cwd !== wsPath && !ev.cwd.startsWith(`${wsPath}/`)))) return false;
           return true;
         });
 
@@ -790,7 +790,9 @@
           if (ctx.theme) applyHostTheme(ctx.theme);
           if (ctx.styles && ctx.styles.variables) applyHostVariables(ctx.styles.variables);
 
-          if (!hasToolResult) {
+          if (hasToolResult && currentTelemetry) {
+            renderTelemetry(currentTelemetry);
+          } else if (!hasToolResult) {
             fallbackTimer = setTimeout(async () => {
               if (hasToolResult) return;
               try {

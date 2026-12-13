@@ -149,18 +149,21 @@ def _inspect_git_state(ws_root: Path, slug: str | None) -> dict[str, Any]:
     state["default_branch"] = default_branch or None
 
     feature_ref_name: str | None = None
-    if state["branch"] and state["branch"] not in PROTECTED_BRANCHES:
-        feature_ref_name = state["branch"]
-    elif slug:
-        for prefix in ("feat/", "fix/"):
-            cand_name = f"{prefix}{slug}"
-            for ns in (f"refs/heads/{cand_name}", f"refs/remotes/origin/{cand_name}"):
-                rc_ref, _ = _run_git(ws_root, "rev-parse", "--verify", "--quiet", ns)
-                if rc_ref == 0:
-                    feature_ref_name = cand_name
+    if slug:
+        if state["branch"] in {slug, f"feat/{slug}", f"fix/{slug}"}:
+            feature_ref_name = state["branch"]
+        else:
+            for prefix in ("feat/", "fix/"):
+                cand_name = f"{prefix}{slug}"
+                for ns in (f"refs/heads/{cand_name}", f"refs/remotes/origin/{cand_name}"):
+                    rc_ref, _ = _run_git(ws_root, "rev-parse", "--verify", "--quiet", ns)
+                    if rc_ref == 0:
+                        feature_ref_name = cand_name
+                        break
+                if feature_ref_name:
                     break
-            if feature_ref_name:
-                break
+    elif state["branch"] and state["branch"] not in PROTECTED_BRANCHES:
+        feature_ref_name = state["branch"]
 
     if feature_ref_name:
         rc_rem, _ = _run_git(ws_root, "rev-parse", "--verify", "--quiet", f"refs/remotes/origin/{feature_ref_name}")
@@ -170,8 +173,8 @@ def _inspect_git_state(ws_root: Path, slug: str | None) -> dict[str, Any]:
         if slug:
             rc_log, merge_log = _run_git(ws_root, "log", "-n", "50", "--merges", "--format=%s", default_branch)
             if rc_log == 0 and merge_log:
-                needles = (f"feat/{slug}", f"fix/{slug}", f"/{slug}")
-                if any(any(n in line for n in needles) for line in merge_log.splitlines()):
+                slug_re = re.compile(rf"(?:^|[\s/])(?:feat/|fix/)?{re.escape(slug)}(?![A-Za-z0-9_-])")
+                if any(slug_re.search(line) for line in merge_log.splitlines()):
                     state["branch_merged"] = True
         if not state["branch_merged"] and feature_ref_name and feature_ref_name != default_branch:
             for ref in (f"refs/heads/{feature_ref_name}", f"refs/remotes/origin/{feature_ref_name}"):
@@ -331,9 +334,9 @@ def _scan_gew_workspace(
     slug: str | None = None
     active_dir: Path | None = None
 
-    git_preview = _inspect_git_state(ws_root, None)
+    rc_br, cur_branch_raw = _run_git(ws_root, "rev-parse", "--abbrev-ref", "HEAD")
     branch_slug: str | None = None
-    cur_branch = git_preview.get("branch")
+    cur_branch = cur_branch_raw if (rc_br == 0 and cur_branch_raw and cur_branch_raw != "HEAD") else None
     if isinstance(cur_branch, str):
         for prefix in ("feat/", "fix/"):
             if cur_branch.startswith(prefix):
@@ -688,7 +691,11 @@ def handle_set_phase_control(
     entry = {"phase": phase, "action": action, "updated_at": now}
 
     store = _read_gew_state(data_dir)
-    if plugin_root is None or Path(norm_ws) != plugin_root.resolve():
+    try:
+        resolved_plugin_root = plugin_root.resolve() if plugin_root is not None else None
+    except OSError:
+        resolved_plugin_root = plugin_root
+    if Path(norm_ws).is_dir() and (resolved_plugin_root is None or Path(norm_ws) != resolved_plugin_root):
         store["last_workspace"] = norm_ws
 
     workspaces = store.setdefault("workspaces", {})
