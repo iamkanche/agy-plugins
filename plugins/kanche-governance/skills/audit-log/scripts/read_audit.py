@@ -12,15 +12,16 @@ from typing import Any
 
 
 def resolve_audit_path(data_dir: str | None) -> Path:
-    base = (
-        Path(data_dir)
-        if data_dir
-        else Path(
-            os.environ.get("KANCHE_AUDIT_LOG_DIR")
-            or os.environ.get("PLUGIN_DATA")
-            or (Path.home() / ".gemini/config/plugins/kanche-governance/data")
-        )
-    )
+    if data_dir:
+        base = Path(data_dir)
+    else:
+        env_dir = os.environ.get("KANCHE_AUDIT_LOG_DIR") or os.environ.get("PLUGIN_DATA")
+        if env_dir:
+            base = Path(env_dir)
+        else:
+            primary = Path.home() / ".gemini/antigravity/plugin_data/kanche-governance"
+            legacy = Path.home() / ".gemini/config/plugins/kanche-governance/data"
+            base = legacy if (not primary.exists() and legacy.exists()) else primary
     return base / "audit.jsonl"
 
 

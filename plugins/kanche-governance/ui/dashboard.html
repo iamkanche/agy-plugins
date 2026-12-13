@@ -1,16 +1,42 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Kanche Enterprise Control Plane</title>
   <style>
+    :root {
+      color-scheme: dark;
+      --cp-bg: var(--color-background-primary, #0f172a);
+      --cp-bg-2: var(--color-background-secondary, #1e293b);
+      --cp-bg-3: var(--color-background-tertiary, #334155);
+      --cp-fg: var(--color-text-primary, #f8fafc);
+      --cp-fg-2: var(--color-text-secondary, #94a3b8);
+      --cp-fg-inv: var(--color-text-inverse, #ffffff);
+      --cp-border: var(--color-border-primary, #334155);
+      --cp-info: var(--color-background-info, #0284c7);
+      --cp-info-border: var(--color-border-info, #38bdf8);
+      --cp-ok: var(--color-background-success, #16a34a);
+      --cp-warn: var(--color-background-warning, #d97706);
+      --cp-danger: var(--color-background-danger, #991b1b);
+      --cp-danger-border: var(--color-border-danger, #ef4444);
+    }
+    html[data-theme="light"] {
+      color-scheme: light;
+      --cp-bg: var(--color-background-primary, #f8fafc);
+      --cp-bg-2: var(--color-background-secondary, #ffffff);
+      --cp-bg-3: var(--color-background-tertiary, #e2e8f0);
+      --cp-fg: var(--color-text-primary, #0f172a);
+      --cp-fg-2: var(--color-text-secondary, #475569);
+      --cp-fg-inv: var(--color-text-inverse, #ffffff);
+      --cp-border: var(--color-border-primary, #cbd5e1);
+    }
     * { box-sizing: border-box; }
     body {
       margin: 0;
       padding: 14px;
-      background: var(--color-background-primary, #0f172a);
-      color: var(--color-text-primary, #f8fafc);
+      background: var(--cp-bg);
+      color: var(--cp-fg);
       font-family: var(--font-sans, system-ui, -apple-system, sans-serif);
       font-size: 13px;
       line-height: 1.45;
@@ -22,112 +48,160 @@
       justify-content: space-between;
       gap: 8px;
       padding-bottom: 10px;
-      border-bottom: 1px solid var(--color-border-primary, #334155);
-      margin-bottom: 12px;
+      border-bottom: 1px solid var(--cp-border);
+      margin-bottom: 10px;
     }
     .title { font-size: 15px; font-weight: 600; margin: 0; }
-    .sub { font-size: 12px; color: var(--color-text-secondary, #94a3b8); margin: 2px 0 0; }
-    .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .sub { font-size: 12px; color: var(--cp-fg-2); margin: 2px 0 0; word-break: break-all; }
+    .row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+      padding: 8px 10px;
+      margin-bottom: 10px;
+      background: var(--cp-bg-2);
+      border: 1px solid var(--cp-border);
+      border-radius: 8px;
+    }
+    .field {
+      border: 1px solid var(--cp-border);
+      background: var(--cp-bg);
+      color: var(--cp-fg);
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 12px;
+      min-width: 0;
+    }
+    .field-grow { flex: 1 1 180px; }
+    .pill {
+      font-size: 11px;
+      font-family: monospace;
+      padding: 2px 7px;
+      border-radius: 999px;
+      border: 1px solid var(--cp-border);
+      background: var(--cp-bg-3);
+      color: var(--cp-fg);
+    }
     .btn {
-      border: 1px solid var(--color-border-primary, #334155);
-      background: var(--color-background-secondary, #1e293b);
-      color: var(--color-text-primary, #f8fafc);
-      padding: 5px 10px;
+      border: 1px solid var(--cp-border);
+      background: var(--cp-bg-2);
+      color: var(--cp-fg);
+      padding: 4px 9px;
       border-radius: 6px;
       font-size: 12px;
       cursor: pointer;
     }
-    .btn:hover { border-color: var(--color-border-info, #38bdf8); }
+    .btn:hover:not(:disabled) { border-color: var(--cp-info-border); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
     .btn-primary {
-      background: var(--color-background-info, #0284c7);
-      color: var(--color-text-inverse, #ffffff);
+      background: var(--cp-info);
+      color: var(--cp-fg-inv);
       border-color: transparent;
     }
     .btn-danger {
-      background: var(--color-background-danger, #991b1b);
-      color: var(--color-text-inverse, #ffffff);
+      background: var(--cp-danger);
+      color: var(--cp-fg-inv);
+      border-color: transparent;
+    }
+    .btn-ok {
+      background: var(--cp-ok);
+      color: var(--cp-fg-inv);
       border-color: transparent;
     }
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
       gap: 8px;
       margin-bottom: 12px;
     }
     .card {
-      background: var(--color-background-secondary, #1e293b);
-      border: 1px solid var(--color-border-primary, #334155);
+      background: var(--cp-bg-2);
+      border: 1px solid var(--cp-border);
       border-radius: 8px;
       padding: 10px;
     }
-    .lbl { font-size: 12px; color: var(--color-text-secondary, #94a3b8); }
-    .val { font-size: 15px; font-weight: 600; font-family: monospace; margin-top: 2px; }
+    .lbl { font-size: 11px; color: var(--cp-fg-2); }
+    .val { font-size: 14px; font-weight: 600; font-family: monospace; margin-top: 2px; word-break: break-word; }
     .tabs { display: flex; gap: 6px; margin-bottom: 10px; overflow-x: auto; }
     .tab {
       padding: 6px 10px;
       border-radius: 6px;
-      border: 1px solid var(--color-border-primary, #334155);
+      border: 1px solid var(--cp-border);
       background: transparent;
-      color: var(--color-text-secondary, #94a3b8);
+      color: var(--cp-fg-2);
       font-size: 12px;
       cursor: pointer;
     }
     .tab.active {
-      background: var(--color-background-tertiary, #334155);
-      color: var(--color-text-primary, #f8fafc);
+      background: var(--cp-bg-3);
+      color: var(--cp-fg);
       font-weight: 600;
     }
     .panel { display: none; }
     .panel.active { display: block; }
     .phase-item {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
       padding: 8px 10px;
-      border: 1px solid var(--color-border-primary, #334155);
+      border: 1px solid var(--cp-border);
       border-radius: 6px;
       margin-bottom: 6px;
-      background: var(--color-background-secondary, #1e293b);
+      background: var(--cp-bg-2);
     }
+    .phase-meta { display: flex; flex-direction: column; gap: 2px; min-width: 180px; flex: 1 1 220px; }
+    .phase-detail { font-size: 11px; color: var(--cp-fg-2); }
     .badge {
       font-size: 11px;
       font-family: monospace;
       padding: 2px 6px;
       border-radius: 4px;
-      background: var(--color-background-tertiary, #334155);
+      background: var(--cp-bg-3);
+      color: var(--cp-fg);
     }
-    .badge.done { background: var(--color-background-success, #166534); color: var(--color-text-inverse, #fff); }
-    .badge.stopped { background: var(--color-background-danger, #991b1b); color: var(--color-text-inverse, #fff); }
-    .badge.in_progress { background: var(--color-background-info, #0369a1); color: var(--color-text-inverse, #fff); }
+    .badge.done { background: var(--cp-ok); color: var(--cp-fg-inv); }
+    .badge.stopped, .badge.deny { background: var(--cp-danger); color: var(--cp-fg-inv); }
+    .badge.in_progress { background: var(--cp-info); color: var(--cp-fg-inv); }
+    .badge.force_ask, .badge.ask { background: var(--cp-warn); color: var(--cp-fg-inv); }
+    .info-note {
+      padding: 7px 10px;
+      border-radius: 6px;
+      margin-bottom: 8px;
+      border: 1px solid var(--cp-border);
+      background: var(--cp-bg-2);
+      color: var(--cp-fg-2);
+      font-size: 12px;
+    }
     .err-banner {
       display: none;
       padding: 8px 10px;
       border-radius: 6px;
       margin-bottom: 10px;
-      background: var(--color-background-danger, #7f1d1d);
-      color: var(--color-text-inverse, #fef2f2);
-      border: 1px solid var(--color-border-danger, #ef4444);
+      background: var(--cp-danger);
+      color: var(--cp-fg-inv);
+      border: 1px solid var(--cp-danger-border);
       font-size: 12px;
     }
     .err-banner.show { display: block; }
     .bar-wrap {
       height: 8px;
       border-radius: 4px;
-      background: var(--color-background-tertiary, #334155);
+      background: var(--cp-bg-3);
       overflow: hidden;
       margin-top: 6px;
     }
-    .bar-fill {
-      height: 100%;
-      background: var(--color-background-success, #22c55e);
-      width: 0%;
-    }
+    .bar-fill { height: 100%; background: var(--cp-ok); width: 0%; transition: width 0.2s ease; }
+    .bar-fill.warn { background: var(--cp-warn); }
+    .bar-fill.danger { background: var(--cp-danger-border); }
     table { width: 100%; border-collapse: collapse; font-size: 12px; }
     th, td {
       text-align: left;
       padding: 6px;
-      border-bottom: 1px solid var(--color-border-primary, #334155);
+      border-bottom: 1px solid var(--cp-border);
       vertical-align: top;
     }
     .mono { font-family: monospace; }
@@ -140,9 +214,17 @@
       <p class="sub" id="ws-label">Initializing SEP-1865 bridge...</p>
     </div>
     <div class="row">
+      <span class="pill" id="git-branch-pill">no git</span>
       <button class="btn" id="btn-refresh" type="button">Refresh</button>
     </div>
   </header>
+
+  <section class="toolbar" aria-label="Workspace and slug controls">
+    <select id="ws-select" class="field field-grow" aria-label="Discovered workspaces"></select>
+    <input id="ws-input" class="field field-grow mono" type="text" placeholder="/path/to/workspace" aria-label="Custom workspace path" />
+    <button class="btn" id="btn-load-ws" type="button">Load</button>
+    <select id="slug-select" class="field" aria-label="Feature slug"></select>
+  </section>
 
   <div id="err-banner" class="err-banner" role="alert"></div>
 
@@ -152,8 +234,8 @@
       <div class="val" id="kpi-slug">none</div>
     </div>
     <div class="card">
-      <div class="lbl">Task DAG Progress</div>
-      <div class="val" id="kpi-tasks">0 / 0</div>
+      <div class="lbl">Phase / Tasks</div>
+      <div class="val" id="kpi-tasks">P0 · 0 / 0</div>
     </div>
     <div class="card">
       <div class="lbl">Always-On Rules</div>
@@ -180,10 +262,19 @@
     (function () {
       let rpcId = 1;
       let canMessage = false;
+      let hasToolResult = false;
+      let fallbackTimer = null;
       let currentTelemetry = null;
+      let pendingToolInput = {};
+      let auditDecisionFilter = "all";
+      let auditWsOnly = false;
       const pending = new Map();
 
       const errBanner = document.getElementById("err-banner");
+      const wsSelect = document.getElementById("ws-select");
+      const wsInput = document.getElementById("ws-input");
+      const slugSelect = document.getElementById("slug-select");
+
       function showError(msg) {
         if (!msg) {
           errBanner.textContent = "";
@@ -192,6 +283,13 @@
         }
         errBanner.textContent = msg;
         errBanner.classList.add("show");
+      }
+
+      function applyHostTheme(theme) {
+        if (theme === "light" || theme === "dark") {
+          document.documentElement.dataset.theme = theme;
+          document.documentElement.style.colorScheme = theme;
+        }
       }
 
       function applyHostVariables(vars) {
@@ -215,6 +313,12 @@
         window.parent.postMessage({ jsonrpc: "2.0", method, params: params || {} }, "*");
       }
 
+      function reportSize() {
+        const h = Math.ceil(document.documentElement.scrollHeight);
+        const w = Math.ceil(document.documentElement.scrollWidth);
+        if (h > 0) postNotify("ui/notifications/size-changed", { width: w, height: h });
+      }
+
       async function callTool(name, args) {
         showError("");
         const res = await postRpc("tools/call", { name, arguments: args || {} });
@@ -226,56 +330,233 @@
         return res;
       }
 
+      async function reloadWorkspace(wsPath, slug, remember) {
+        const args = {};
+        if (wsPath) args.workspace_path = wsPath;
+        if (slug) args.slug = slug;
+        if (remember) args.remember = true;
+        const res = await callTool("refresh_telemetry", args);
+        if (res && res.structuredContent) renderTelemetry(res.structuredContent);
+      }
+
+      function renderAuditPanel(data) {
+        const audPanel = document.getElementById("panel-audit");
+        audPanel.innerHTML = "";
+
+        const controls = document.createElement("div");
+        controls.className = "row";
+        controls.style.marginBottom = "8px";
+
+        const decSelect = document.createElement("select");
+        decSelect.className = "field";
+        decSelect.setAttribute("aria-label", "Filter by decision");
+        [
+          ["all", "All decisions"],
+          ["deny", "deny"],
+          ["force_ask", "force_ask"],
+          ["ask", "ask"],
+        ].forEach(([val, lbl]) => {
+          const opt = document.createElement("option");
+          opt.value = val;
+          opt.textContent = lbl;
+          if (auditDecisionFilter === val) opt.selected = true;
+          decSelect.appendChild(opt);
+        });
+        decSelect.addEventListener("change", () => {
+          auditDecisionFilter = decSelect.value;
+          renderAuditPanel(data);
+        });
+
+        const wsLbl = document.createElement("label");
+        wsLbl.className = "row";
+        wsLbl.style.fontSize = "12px";
+        const wsChk = document.createElement("input");
+        wsChk.type = "checkbox";
+        wsChk.checked = auditWsOnly;
+        wsChk.addEventListener("change", () => {
+          auditWsOnly = wsChk.checked;
+          renderAuditPanel(data);
+        });
+        wsLbl.append(wsChk, document.createTextNode("Current workspace only"));
+        controls.append(decSelect, wsLbl);
+        audPanel.appendChild(controls);
+
+        const rawEvents = Array.isArray(data.audit_events) ? data.audit_events : [];
+        const wsPath = data.workspace_path || "";
+        const events = rawEvents.filter((ev) => {
+          if (auditDecisionFilter !== "all" && ev.decision !== auditDecisionFilter) return false;
+          if (auditWsOnly && wsPath && (!ev.cwd || (ev.cwd !== wsPath && !ev.cwd.startsWith(`${wsPath}/`)))) return false;
+          return true;
+        });
+
+        if (!events.length) {
+          const empty = document.createElement("div");
+          empty.className = "info-note";
+          empty.textContent = rawEvents.length ? "No audit events match the active filter." : "No hook audit events recorded yet.";
+          audPanel.appendChild(empty);
+          return;
+        }
+
+        const atbl = document.createElement("table");
+        atbl.innerHTML = "<thead><tr><th>Time</th><th>Decision</th><th>Hook / Tool</th><th>Workspace</th><th>Reason</th></tr></thead>";
+        const atb = document.createElement("tbody");
+        events.forEach((ev) => {
+          const tr = document.createElement("tr");
+          const td1 = document.createElement("td");
+          td1.className = "mono";
+          td1.textContent = ev.ts || "";
+
+          const td2 = document.createElement("td");
+          const decBadge = document.createElement("span");
+          decBadge.className = `badge ${ev.decision || ""}`;
+          decBadge.textContent = ev.decision || "";
+          td2.appendChild(decBadge);
+
+          const td3 = document.createElement("td");
+          td3.className = "mono";
+          td3.textContent = `${ev.hook || ""}/${ev.tool || ""}`;
+
+          const td4 = document.createElement("td");
+          td4.className = "mono";
+          td4.textContent = ev.cwd || "-";
+
+          const td5 = document.createElement("td");
+          td5.textContent = ev.reason || "";
+
+          tr.append(td1, td2, td3, td4, td5);
+          atb.appendChild(tr);
+        });
+        atbl.appendChild(atb);
+        audPanel.appendChild(atbl);
+      }
+
       function renderTelemetry(data) {
         if (!data || typeof data !== "object") return;
         currentTelemetry = data;
-        document.getElementById("ws-label").textContent = data.workspace_path || "workspace";
+        const wsPath = data.workspace_path || "";
+        document.getElementById("ws-label").textContent = wsPath || "workspace";
+        wsInput.value = wsPath;
 
         const gew = data.gew || {};
+        document.getElementById("git-branch-pill").textContent = gew.git_branch || "no git";
+
+        wsSelect.innerHTML = "";
+        const discovered = Array.isArray(data.discovered_workspaces) ? data.discovered_workspaces : [];
+        const hasSelectedInList = discovered.some((d) => d.path === wsPath);
+        if (wsPath && !hasSelectedInList) {
+          const opt = document.createElement("option");
+          opt.value = wsPath;
+          opt.textContent = `${wsPath.split("/").pop() || wsPath} (active)`;
+          opt.selected = true;
+          wsSelect.appendChild(opt);
+        }
+        if (!discovered.length && !wsPath) {
+          const opt = document.createElement("option");
+          opt.value = "";
+          opt.textContent = "No workspaces discovered";
+          wsSelect.appendChild(opt);
+        }
+        discovered.forEach((d) => {
+          const opt = document.createElement("option");
+          opt.value = d.path;
+          const slugInfo = d.active_slug ? ` · ${d.active_slug}` : d.has_docs ? " · .docs" : "";
+          opt.textContent = `${d.name}${slugInfo}`;
+          if (d.path === wsPath) opt.selected = true;
+          wsSelect.appendChild(opt);
+        });
+
+        const slugs = Array.isArray(gew.slugs) ? gew.slugs : [];
+        slugSelect.innerHTML = "";
+        if (!slugs.length) {
+          const opt = document.createElement("option");
+          opt.value = "";
+          opt.textContent = "slug: none";
+          slugSelect.appendChild(opt);
+          slugSelect.disabled = true;
+        } else {
+          slugSelect.disabled = false;
+          slugs.forEach((s) => {
+            const opt = document.createElement("option");
+            opt.value = s;
+            opt.textContent = s;
+            if (s === gew.slug) opt.selected = true;
+            slugSelect.appendChild(opt);
+          });
+        }
+
         document.getElementById("kpi-slug").textContent = gew.slug || "none";
-        document.getElementById("kpi-tasks").textContent = `${gew.tasks_done || 0} / ${gew.tasks_total || 0}`;
+        document.getElementById("kpi-tasks").textContent = `${gew.current_phase || "P0"} · ${gew.tasks_done || 0} / ${gew.tasks_total || 0}`;
 
         const ta = data.token_audit || {};
         const alwaysB = ta.always_on_bytes || 0;
         const capB = ta.always_on_cap || 3500;
+        const pct = capB > 0 ? Math.round((alwaysB / capB) * 100) : 0;
         document.getElementById("kpi-always").textContent = `${alwaysB} / ${capB} B`;
-        document.getElementById("always-bar").style.width = `${Math.min(100, Math.round((alwaysB / capB) * 100))}%`;
+        const bar = document.getElementById("always-bar");
+        bar.style.width = `${Math.min(100, pct)}%`;
+        bar.className = pct >= 100 ? "bar-fill danger" : pct >= 80 ? "bar-fill warn" : "bar-fill";
 
         const events = Array.isArray(data.audit_events) ? data.audit_events : [];
-        document.getElementById("kpi-audit").textContent = String(events.length);
+        const totalAudit = typeof data.audit_total_count === "number" ? data.audit_total_count : events.length;
+        document.getElementById("kpi-audit").textContent = totalAudit > events.length ? `${events.length} / ${totalAudit}` : String(totalAudit);
 
         const gewPanel = document.getElementById("panel-gew");
         gewPanel.innerHTML = "";
+        if (!canMessage) {
+          const note = document.createElement("div");
+          note.className = "info-note";
+          note.textContent = "Global sidebar mode: Start requires an active conversation side pane. Stop, Resume, Done, and Reset persist directly.";
+          gewPanel.appendChild(note);
+        }
+
         (gew.phases || []).forEach((ph) => {
           const item = document.createElement("div");
           item.className = "phase-item";
 
-          const left = document.createElement("div");
-          left.className = "row";
+          const metaBox = document.createElement("div");
+          metaBox.className = "phase-meta";
+
+          const topLine = document.createElement("div");
+          topLine.className = "row";
           const code = document.createElement("strong");
           code.className = "mono";
           code.textContent = ph.id;
+          const pname = document.createElement("span");
+          pname.textContent = ph.name || "";
           const badge = document.createElement("span");
           badge.className = `badge ${ph.status || "pending"}`;
           badge.textContent = ph.status || "pending";
-          left.append(code, badge);
+          topLine.append(code, pname, badge);
+
+          const detail = document.createElement("div");
+          detail.className = "phase-detail";
+          detail.textContent = ph.detail || "";
+          metaBox.append(topLine, detail);
 
           const actions = document.createElement("div");
           actions.className = "row";
 
-          if (canMessage) {
+          const setRowDisabled = (disabled) => {
+            actions.querySelectorAll("button").forEach((b) => {
+              b.disabled = disabled;
+            });
+          };
+
+          if (canMessage && ph.status !== "done") {
             const startBtn = document.createElement("button");
             startBtn.type = "button";
             startBtn.className = "btn btn-primary";
             startBtn.textContent = `Start ${ph.id}`;
             startBtn.onclick = async () => {
+              setRowDisabled(true);
               try {
                 await callTool("set_phase_control", {
                   phase: ph.id,
                   action: "start",
                   slug: gew.slug || undefined,
-                  workspace_path: data.workspace_path,
+                  workspace_path: wsPath,
                 });
+                await reloadWorkspace(wsPath, gew.slug || undefined, false);
                 const slugArg = gew.slug ? ` ${gew.slug}` : "";
                 await postRpc("ui/message", {
                   role: "user",
@@ -283,6 +564,7 @@
                 });
               } catch (e) {
                 showError(String(e.message || e));
+                setRowDisabled(false);
               }
             };
             actions.appendChild(startBtn);
@@ -292,35 +574,101 @@
           const toggleBtn = document.createElement("button");
           toggleBtn.type = "button";
           toggleBtn.className = isStopped ? "btn" : "btn btn-danger";
-          toggleBtn.textContent = isStopped ? `Resume ${ph.id}` : `Stop ${ph.id}`;
+          toggleBtn.textContent = isStopped ? "Resume" : "Stop";
           toggleBtn.onclick = async () => {
+            setRowDisabled(true);
             try {
               await callTool("set_phase_control", {
                 phase: ph.id,
                 action: isStopped ? "resume" : "stop",
                 slug: gew.slug || undefined,
-                workspace_path: data.workspace_path,
+                workspace_path: wsPath,
               });
-              const refreshed = await callTool("refresh_telemetry", { workspace_path: data.workspace_path });
-              if (refreshed && refreshed.structuredContent) renderTelemetry(refreshed.structuredContent);
+              await reloadWorkspace(wsPath, gew.slug || undefined, false);
             } catch (e) {
               showError(String(e.message || e));
+              setRowDisabled(false);
             }
           };
           actions.appendChild(toggleBtn);
-          item.append(left, actions);
+
+          if (ph.override === "complete" || ph.override === "start") {
+            const clearBtn = document.createElement("button");
+            clearBtn.type = "button";
+            clearBtn.className = "btn";
+            clearBtn.textContent = "Reset";
+            clearBtn.onclick = async () => {
+              setRowDisabled(true);
+              try {
+                await callTool("set_phase_control", {
+                  phase: ph.id,
+                  action: "clear",
+                  slug: gew.slug || undefined,
+                  workspace_path: wsPath,
+                });
+                await reloadWorkspace(wsPath, gew.slug || undefined, false);
+              } catch (e) {
+                showError(String(e.message || e));
+                setRowDisabled(false);
+              }
+            };
+            actions.appendChild(clearBtn);
+          } else if (ph.status !== "done") {
+            const doneBtn = document.createElement("button");
+            doneBtn.type = "button";
+            doneBtn.className = "btn btn-ok";
+            doneBtn.textContent = "Done";
+            doneBtn.onclick = async () => {
+              setRowDisabled(true);
+              try {
+                await callTool("set_phase_control", {
+                  phase: ph.id,
+                  action: "complete",
+                  slug: gew.slug || undefined,
+                  workspace_path: wsPath,
+                });
+                await reloadWorkspace(wsPath, gew.slug || undefined, false);
+              } catch (e) {
+                showError(String(e.message || e));
+                setRowDisabled(false);
+              }
+            };
+            actions.appendChild(doneBtn);
+          }
+
+          item.append(metaBox, actions);
           gewPanel.appendChild(item);
         });
 
         const tokPanel = document.getElementById("panel-tokens");
-        const plugins = Array.isArray(ta.plugins) ? ta.plugins : [];
         tokPanel.innerHTML = "";
+        const tokNote = document.createElement("div");
+        tokNote.className = "info-note mono";
+        const estTok = typeof ta.estimated_always_on_tokens === "number" ? ta.estimated_always_on_tokens : Math.round(alwaysB / 4);
+        tokNote.textContent = `Always-on: ${alwaysB}/${capB} B (~${estTok} tok) · Source: ${ta.source_dir || "plugin bundle"}`;
+        tokPanel.appendChild(tokNote);
+
+        const violations = Array.isArray(ta.violations) ? ta.violations : [];
+        if (violations.length) {
+          const vBox = document.createElement("div");
+          vBox.className = "err-banner show";
+          vBox.textContent = `Budget violations: ${violations.map((v) => `${v.file} (${v.bytes}/${v.cap} B)`).join("; ")}`;
+          tokPanel.appendChild(vBox);
+        }
+
+        const plugins = Array.isArray(ta.plugins) ? ta.plugins : [];
         const tbl = document.createElement("table");
-        tbl.innerHTML = "<thead><tr><th>Plugin</th><th>Always-On</th><th>Rules</th><th>Skills</th></tr></thead>";
+        tbl.innerHTML = "<thead><tr><th>Plugin</th><th>Always-On</th><th>Rules</th><th>Skills</th><th>Agents</th></tr></thead>";
         const tb = document.createElement("tbody");
         plugins.forEach((p) => {
           const tr = document.createElement("tr");
-          [p.name, `${p.always_on_bytes} B`, `${p.rule_bytes} B`, `${p.skill_bytes} B`].forEach((v) => {
+          [
+            p.name,
+            `${p.always_on_bytes || 0} B`,
+            `${p.rule_bytes || 0} B`,
+            `${p.skill_bytes || 0} B`,
+            `${p.agent_bytes || 0} B`,
+          ].forEach((v) => {
             const td = document.createElement("td");
             td.className = "mono";
             td.textContent = v;
@@ -331,39 +679,18 @@
         tbl.appendChild(tb);
         tokPanel.appendChild(tbl);
 
-        const audPanel = document.getElementById("panel-audit");
-        audPanel.innerHTML = "";
-        if (!events.length) {
-          audPanel.textContent = "No hook audit events recorded yet.";
-        } else {
-          const atbl = document.createElement("table");
-          atbl.innerHTML = "<thead><tr><th>Time</th><th>Decision</th><th>Hook / Tool</th><th>Reason</th></tr></thead>";
-          const atb = document.createElement("tbody");
-          events.forEach((ev) => {
-            const tr = document.createElement("tr");
-            const td1 = document.createElement("td");
-            td1.className = "mono";
-            td1.textContent = ev.ts || "";
-            const td2 = document.createElement("td");
-            td2.className = "mono";
-            td2.textContent = ev.decision || "";
-            const td3 = document.createElement("td");
-            td3.className = "mono";
-            td3.textContent = `${ev.hook || ""}/${ev.tool || ""}`;
-            const td4 = document.createElement("td");
-            td4.textContent = ev.reason || "";
-            tr.append(td1, td2, td3, td4);
-            atb.appendChild(tr);
-          });
-          atbl.appendChild(atb);
-          audPanel.appendChild(atbl);
-        }
+        renderAuditPanel(data);
+        reportSize();
       }
 
       window.addEventListener("message", (ev) => {
         if (ev.source !== window.parent) return;
         const msg = ev.data;
         if (!msg || typeof msg !== "object") return;
+        if (msg.method === "ping" && msg.id !== undefined && msg.id !== null) {
+          window.parent.postMessage({ jsonrpc: "2.0", id: msg.id, result: {} }, "*");
+          return;
+        }
         if (msg.id && pending.has(msg.id)) {
           const { resolve, reject } = pending.get(msg.id);
           pending.delete(msg.id);
@@ -371,14 +698,25 @@
           else resolve(msg.result);
           return;
         }
-        if (msg.method === "ui/notifications/tool-result" && msg.params) {
+        if (msg.method === "ui/notifications/tool-input" && msg.params) {
+          pendingToolInput = (msg.params.arguments && typeof msg.params.arguments === "object") ? msg.params.arguments : {};
+        } else if (msg.method === "ui/notifications/tool-cancelled") {
+          showError("Control Plane tool execution was cancelled.");
+        } else if (msg.method === "ui/notifications/tool-result" && msg.params) {
+          hasToolResult = true;
+          if (fallbackTimer) {
+            clearTimeout(fallbackTimer);
+            fallbackTimer = null;
+          }
           if (msg.params.isError) {
             const txt = (msg.params.content && msg.params.content[0] && msg.params.content[0].text) || "Tool error";
             showError(txt);
           } else if (msg.params.structuredContent) {
+            showError("");
             renderTelemetry(msg.params.structuredContent);
           }
         } else if (msg.method === "ui/notifications/host-context-changed" && msg.params) {
+          if (msg.params.theme) applyHostTheme(msg.params.theme);
           if (msg.params.styles && msg.params.styles.variables) {
             applyHostVariables(msg.params.styles.variables);
           }
@@ -391,23 +729,57 @@
           document.querySelectorAll(".panel").forEach((p) => p.classList.remove("active"));
           btn.classList.add("active");
           document.getElementById(`panel-${btn.dataset.tab}`).classList.add("active");
+          reportSize();
         });
       });
 
       document.getElementById("btn-refresh").addEventListener("click", async () => {
         try {
           const ws = currentTelemetry && currentTelemetry.workspace_path;
-          const res = await callTool("refresh_telemetry", ws ? { workspace_path: ws } : {});
-          if (res && res.structuredContent) renderTelemetry(res.structuredContent);
+          const sl = currentTelemetry && currentTelemetry.gew && currentTelemetry.gew.slug;
+          await reloadWorkspace(ws, sl, false);
         } catch (e) {
           showError(String(e.message || e));
         }
       });
 
+      wsSelect.addEventListener("change", async () => {
+        if (!wsSelect.value) return;
+        try {
+          await reloadWorkspace(wsSelect.value, undefined, true);
+        } catch (e) {
+          showError(String(e.message || e));
+        }
+      });
+
+      document.getElementById("btn-load-ws").addEventListener("click", async () => {
+        const val = wsInput.value.trim();
+        if (!val) return;
+        try {
+          await reloadWorkspace(val, undefined, true);
+        } catch (e) {
+          showError(String(e.message || e));
+        }
+      });
+
+      slugSelect.addEventListener("change", async () => {
+        const ws = currentTelemetry && currentTelemetry.workspace_path;
+        if (!slugSelect.value) return;
+        try {
+          await reloadWorkspace(ws, slugSelect.value, true);
+        } catch (e) {
+          showError(String(e.message || e));
+        }
+      });
+
+      if (typeof ResizeObserver !== "undefined") {
+        new ResizeObserver(() => reportSize()).observe(document.body);
+      }
+
       (async function init() {
         try {
           const initRes = await postRpc("ui/initialize", {
-            appInfo: { name: "Kanche Control Plane", version: "1.0.0" },
+            appInfo: { name: "Kanche Control Plane", version: "1.1.0" },
             appCapabilities: {},
             protocolVersion: "2026-01-26",
           });
@@ -415,9 +787,21 @@
           const caps = (initRes && initRes.hostCapabilities) || {};
           canMessage = Boolean(caps.message);
           const ctx = (initRes && initRes.hostContext) || {};
+          if (ctx.theme) applyHostTheme(ctx.theme);
           if (ctx.styles && ctx.styles.variables) applyHostVariables(ctx.styles.variables);
-          const res = await callTool("refresh_telemetry", {});
-          if (res && res.structuredContent) renderTelemetry(res.structuredContent);
+
+          if (hasToolResult && currentTelemetry) {
+            renderTelemetry(currentTelemetry);
+          } else if (!hasToolResult) {
+            fallbackTimer = setTimeout(async () => {
+              if (hasToolResult) return;
+              try {
+                await reloadWorkspace(pendingToolInput.workspace_path, pendingToolInput.slug, false);
+              } catch (e) {
+                showError(String(e.message || e));
+              }
+            }, 150);
+          }
         } catch (e) {
           showError(`Bridge unavailable: ${e.message || e}`);
         }

@@ -18,11 +18,13 @@ SEC_SCAN_PY = SCRIPTS / "security-scan" / "scripts" / "security_scan.py"
 SBOM_PY = SCRIPTS / "sbom-audit" / "scripts" / "sbom_check.py"
 READ_AUDIT_PY = SCRIPTS / "audit-log" / "scripts" / "read_audit.py"
 GRAPH_HEALTH_PY = ROOT / "plugins" / "kanche-dev-qa" / "skills" / "qa-validate" / "scripts" / "graph_health.py"
+DAG_RUNNER_PY = ROOT / "plugins" / "kanche-gew" / "skills" / "team-swarm" / "scripts" / "gew_dag_runner.py"
 
 
 class TestValidatorsAndScanners(unittest.TestCase):
     def test_repo_gates_pass(self) -> None:
         for script, args in (
+            (VALIDATE_PY, [str(ROOT)]),
             (GRAPH_HEALTH_PY, [str(ROOT)]),
             (SEC_SCAN_PY, [str(ROOT), "--json"]),
             (SBOM_PY, [str(ROOT), "--json"]),
@@ -87,6 +89,69 @@ class TestValidatorsAndScanners(unittest.TestCase):
             data = json.loads(proc_f.stdout)
             self.assertEqual(data["count"], 1)
             self.assertEqual(data["events"][0]["hook"], "secret_guard")
+
+    def test_validate_plugin_catches_invalid_cross_plugin_command(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            tpath = Path(tmp)
+            p_gov = tpath / "plugins" / "kanche-governance"
+            p_gew = tpath / "plugins" / "kanche-gew"
+            (p_gov / "skills" / "audit-log").mkdir(parents=True)
+            (p_gew / "skills" / "graph-run").mkdir(parents=True)
+            (p_gov / "plugin.json").write_text('{"name":"kanche-governance","description":"x"}', encoding="utf-8")
+            (p_gew / "plugin.json").write_text('{"name":"kanche-gew","description":"x"}', encoding="utf-8")
+            (p_gov / "skills" / "audit-log" / "SKILL.md").write_text("---\nname: audit-log\ndescription: x\n---\nOk\n", encoding="utf-8")
+            (p_gew / "skills" / "graph-run" / "SKILL.md").write_text(
+                "---\nname: graph-run\ndescription: x\n---\nBad /kanche-gew:git-tag-create ref\n",
+                encoding="utf-8",
+            )
+            proc = subprocess.run([sys.executable, "-B", str(VALIDATE_PY), tmp], capture_output=True, text=True, check=False)
+            self.assertEqual(proc.returncode, 1)
+            self.assertIn("unknown command '/kanche-gew:git-tag-create'", proc.stdout)
+
+    def test_gew_dag_runner_per_phase_overrides(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp_data, tempfile.TemporaryDirectory() as tmp_ws:
+            ws = Path(tmp_ws).resolve()
+            state = {
+                "version": 1,
+                "workspaces": {
+                    str(ws): {
+                        "slugs": {
+                            "demo": {
+                                "phase": "P6",
+                                "action": "stop",
+                                "phases": {
+                                    "P4": {"phase": "P4", "action": "stop", "updated_at": "2026-12-13T00:00:00Z"},
+                                    "P6": {"phase": "P6", "action": "stop", "updated_at": "2026-12-13T00:01:00Z"},
+                                },
+                            }
+                        },
+                        "default": None,
+                    }
+                },
+            }
+            (Path(tmp_data) / "gew-state.json").write_text(json.dumps(state), encoding="utf-8")
+
+            p4 = subprocess.run(
+                [sys.executable, "-B", str(DAG_RUNNER_PY), "--phase", "P4", "--workspace", str(ws), "--slug", "demo", "--data-dir", tmp_data],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            p5 = subprocess.run(
+                [sys.executable, "-B", str(DAG_RUNNER_PY), "--phase", "P5", "--workspace", str(ws), "--slug", "demo", "--data-dir", tmp_data],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            p6 = subprocess.run(
+                [sys.executable, "-B", str(DAG_RUNNER_PY), "--phase", "P6", "--workspace", str(ws), "--slug", "demo", "--data-dir", tmp_data],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(p4.returncode, 2)
+            self.assertEqual(p5.returncode, 0)
+            self.assertEqual(p6.returncode, 2)
 
 
 if __name__ == "__main__":
