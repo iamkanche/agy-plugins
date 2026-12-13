@@ -1,0 +1,17 @@
+# Specifications: Kanche Control Plane Accuracy & Cross-Plugin Fixes
+
+- **Slug:** `control-plane-accuracy-and-fixes`
+- **PBI:** [PBI-20261213-control-plane-accuracy-and-fixes.md](file:///home/kenneth-ancheta/src/github.com/agy-plugins/.docs/backlog/enterprise/PBI-20261213-control-plane-accuracy-and-fixes.md)
+
+## Functional Requirements & Acceptance Criteria
+
+- **AC-01 — Smart Workspace Discovery:** When `open_control_plane` or `refresh_telemetry` is called without `workspace_path`, the MCP server never defaults to `${PLUGIN_ROOT}` if a real workspace can be discovered from `gew-state.json` (`last_workspace`, `workspaces`) or `audit.jsonl` `cwd` entries (including 1-level child directories with `.docs/`).
+- **AC-02 — No Init Clobbering:** `dashboard.html` captures `ui/notifications/tool-input` and `ui/notifications/tool-result` without overwriting an initial tool result via an unconditional empty `refresh_telemetry({})` call.
+- **AC-03 — Workspace & Slug Switching:** `dashboard.html` renders a workspace selector (`discovered_workspaces`), custom path loader, slug selector (`gew.slugs`), and active git branch pill, passing `{workspace_path, slug, remember: true}` on user selection.
+- **AC-04 — Accurate P0–P9 Phase Inference:** `governance_mcp_server.py` evaluates `.docs/guidelines/`, `.docs/backlog/`, `specs.md`, `design.md`, `api-diff.md`/`db-diff.md`/`adrs/`, `tasks.md` + `test-plan.md`, `tasks_done`/`tasks_total`, `qa_report`, and local git branch/remote-tracking/merge status (`P0`–`P9`), plus `current_phase` and evidence `detail` per phase.
+- **AC-05 — Recursive Slug Ordering & Branch Match:** Slug selection sorts by max recursive file `st_mtime` and prefers a slug matching the active `feat/<slug>` / `fix/<slug>` git branch when `slug` is not explicitly specified.
+- **AC-06 — Multi-Phase `gew-state.json` Overrides:** `set_phase_control` supports `start`, `stop`, `resume`, `complete`, and `clear` per phase (`phases[phase]`), preserving multiple simultaneous stops and restoring inferred status on `resume`/`clear`. `gew_dag_runner.py` reads both per-phase and legacy formats.
+- **AC-07 — Correct `PLUGIN_DATA` Default:** `governance_mcp_server.py`, `audit_logger.py`, `read_audit.py`, and `gew_dag_runner.py` default to `~/.gemini/antigravity/plugin_data/kanche-governance` (falling back to legacy `~/.gemini/config/plugins/kanche-governance/data` only when primary does not exist and legacy does).
+- **AC-08 — SEP-1865 Protocol & UX Completeness:** `dashboard.html` answers host `ping` requests, handles `tool-input`/`tool-cancelled`, applies `hostContext.theme`, emits `ui/notifications/size-changed`, disables buttons during in-flight RPCs, refreshes telemetry after `Start`/`Stop`/`Resume`/`Done`/`Reset`, and explains why `Start` is hidden when `canMessage` is false.
+- **AC-09 — Rich Token & Audit Telemetry:** `_scan_token_audit` returns `agent_bytes`, `estimated_always_on_tokens`, `violations`, and `source_dir`; `_read_audit_tail` returns `audit_total_count`; `dashboard.html` renders threshold-colored budget bars and filterable audit rows with `cwd` and color-coded decision badges.
+- **AC-10 — Cross-Plugin Fixes & Validator Parity:** Fix `/kanche-gew:git-tag-*` -> `/kanche-git:tag-*` in `graph-continue/SKILL.md`, clarify `plugins/kanche-dev-qa/skills/qa-validate/scripts/graph_health.py` paths in GEW skills, document `~/.gemini/antigravity/plugin_data/kanche-governance/gew-state.json` in `graph-run/SKILL.md`, and enforce cross-plugin `/kanche-<domain>:<skill>` checks in `validate_plugin.py`.
