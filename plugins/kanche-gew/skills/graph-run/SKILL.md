@@ -16,7 +16,7 @@ description: Drive a feature work item through the 10-phase Graph Engineering Wo
 
 ## Phase Control Override Check (`gew-state.json`)
 
-Before entering each phase `P0`..`P9`, inspect `${PLUGIN_DATA}/gew-state.json` for `(workspace_path, slug)`. If `action == "stop"` for the target phase (or workspace default), **halt immediately** and ask the user whether to resume before continuing.
+Before entering each phase `P0`..`P9`, inspect `${PLUGIN_DATA}/gew-state.json` (default `~/.gemini/antigravity/plugin_data/kanche-governance/gew-state.json`) for `(workspace_path, slug)`. If `action == "stop"` for the target phase (or workspace default), **halt immediately** and ask the user whether to resume before continuing.
 
 ## Phase Overview (Details in `references/phases-p0-p9.md`)
 

@@ -70,7 +70,12 @@ def resolve_audit_log_path(data_dir: Path | str | None = None) -> Path:
         base = Path(data_dir)
     else:
         env_dir = os.environ.get("KANCHE_AUDIT_LOG_DIR") or os.environ.get("PLUGIN_DATA")
-        base = Path(env_dir) if env_dir else (Path.home() / ".gemini/config/plugins/kanche-governance/data")
+        if env_dir:
+            base = Path(env_dir)
+        else:
+            primary = Path.home() / ".gemini/antigravity/plugin_data/kanche-governance"
+            legacy = Path.home() / ".gemini/config/plugins/kanche-governance/data"
+            base = legacy if (not primary.exists() and legacy.exists()) else primary
     return base / "audit.jsonl"
 
 

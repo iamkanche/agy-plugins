@@ -13,6 +13,15 @@ TIER_HEADER_RE = re.compile(r"^##\s+Tier\s+(\d+)\b", re.IGNORECASE)
 TASK_LINE_RE = re.compile(r"^\s*-\s+\[([ xX])\]\s+(\[P\]\s+)?(.+)$")
 
 
+def _default_data_dir() -> Path:
+    env_dir = os.environ.get("PLUGIN_DATA")
+    if env_dir:
+        return Path(env_dir)
+    primary = Path.home() / ".gemini/antigravity/plugin_data/kanche-governance"
+    legacy = Path.home() / ".gemini/config/plugins/kanche-governance/data"
+    return legacy if (not primary.exists() and legacy.exists()) else primary
+
+
 def check_phase_control(
     phase: str,
     workspace_path: str | Path | None = None,
@@ -20,11 +29,7 @@ def check_phase_control(
     data_dir: str | Path | None = None,
 ) -> dict[str, Any]:
     """Return {'blocked': bool, 'action': str|None, 'phase': str|None} from gew-state.json."""
-    base = (
-        Path(data_dir)
-        if data_dir
-        else Path(os.environ.get("PLUGIN_DATA") or (Path.home() / ".gemini/config/plugins/kanche-governance/data"))
-    )
+    base = Path(data_dir) if data_dir else _default_data_dir()
     state_path = base / "gew-state.json"
     if not state_path.is_file():
         return {"blocked": False, "action": None, "phase": None}
@@ -40,9 +45,16 @@ def check_phase_control(
         ctrl = ws_entry["slugs"].get(slug)
     if ctrl is None:
         ctrl = ws_entry.get("default")
-    if isinstance(ctrl, dict) and ctrl.get("phase") == phase and ctrl.get("action") == "stop":
-        return {"blocked": True, "action": "stop", "phase": phase}
-    return {"blocked": False, "action": ctrl.get("action") if isinstance(ctrl, dict) else None, "phase": phase}
+    if isinstance(ctrl, dict):
+        phases_map = ctrl.get("phases")
+        phase_entry = phases_map.get(phase) if isinstance(phases_map, dict) else None
+        if isinstance(phase_entry, dict):
+            action = phase_entry.get("action")
+            return {"blocked": action == "stop", "action": action, "phase": phase}
+        if ctrl.get("phase") == phase:
+            action = ctrl.get("action")
+            return {"blocked": action == "stop", "action": action, "phase": phase}
+    return {"blocked": False, "action": None, "phase": phase}
 
 
 def parse_tasks_by_tier(tasks_md_path: Path) -> dict[int, list[dict[str, Any]]]:

@@ -37,11 +37,11 @@ Resume remaining phases delegating to the 23-agent team:
 - **P2 Architecture**: `@architect`, `@data-architect` & `@designer` (loop ≤3x [`/kanche-gew:design-init`, `/kanche-gew:design-adr` & `/kanche-gew:ui-design-stitch` ↔ `/kanche-gew:design-review`]).
 - **P3 Task DAG & Test Plan**: `@planner` & `@tester` (loop ≤3x [`/kanche-gew:planner-tasks`, `/kanche-dev-qa:qa-test-plan` & `/kanche-dev-qa:test-data` ↔ `/kanche-gew:planner-review`]) → Gated Docs Commit (`/kanche-git:commit`).
 - **P4 Graph Build**: Routing to `@frontend-expert` (TS/React), `@backend-expert` (Laravel/APIs), `@data-architect` (`/kanche-dev-qa:db-migrate`), `@token-optimizer` (prompts/context), or `@coder` (loop ≤3x [`/kanche-dev-qa:code-implement` in DAG order → `/kanche-dev-qa:code-simplify` ↔ `@reviewer` `/kanche-dev-qa:code-review` & `/kanche-dev-qa:qa-review`]) → Gated Commit (`/kanche-git:commit`).
-- **P5 Graph Health & Validation**: `@security-engineer` (`/kanche-governance:security-scan`), `@validator`/`@tester` (`/kanche-dev-qa:qa-validate` with `scripts/graph_health.py` & Playwright/DevTools MCP), and `@debugger` (`/kanche-dev-qa:debug-rca` 3x self-healing).
+- **P5 Graph Health & Validation**: `@security-engineer` (`/kanche-governance:security-scan`), `@validator`/`@tester` (`/kanche-dev-qa:qa-validate` with `plugins/kanche-dev-qa/skills/qa-validate/scripts/graph_health.py` & Playwright/DevTools MCP), and `@debugger` (`/kanche-dev-qa:debug-rca` 3x self-healing).
 - **P6 Deploy & PR Loop**: `@devops` & `@gh-operator` (Gated push → Gated PR create → `/kanche-gh:ci` → loop ≤3x [PR review ↔ PR respond → Gated commit → Gated push]).
 - **P7 Graph Sync**: `@gh-operator` (`/kanche-gew:graph-sync` with gated folder deletion → Gated commit → Gated push).
 - **P8 Human Review**: `@validator` & `@tester` (interactive verification matrix).
-- **P9 PR Merge & Release**: `@devops` & `@gh-operator` (Gated `/kanche-gh:pr-merge` → optional release tagging via `/kanche-gew:git-tag-*`).
+- **P9 PR Merge & Release**: `@devops` & `@gh-operator` (Gated `/kanche-gh:pr-merge` → optional release tagging via `/kanche-git:tag-*`).
 
 ## Rules
 

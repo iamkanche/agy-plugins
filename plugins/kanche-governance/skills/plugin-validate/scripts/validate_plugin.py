@@ -50,6 +50,7 @@ VALID_TRIGGERS = {"always_on", "model_decision", "glob", "manual"}
 JSONC_COMMENT_OR_STR_RE = re.compile(r'("(?:\\.|[^"\\])*")|(/\*[\s\S]*?\*/|//[^\n]*)')
 JSONC_TRAILING_COMMA_RE = re.compile(r'("(?:\\.|[^"\\])*")|,(\s*[}\]])')
 LEGACY_KANCHE_CMD_RE = re.compile(r"/kanche:[a-z0-9-]+")
+CROSS_PLUGIN_CMD_RE = re.compile(r"/(kanche-[a-z-]+):([a-z0-9-]+(?:\*)?)")
 
 
 def strip_jsonc(src: str) -> str:
@@ -311,6 +312,34 @@ def validate(repo_root: Path) -> tuple[list[str], list[str], dict[str, int]]:
             if s in all_skills:
                 errors.append(f"Duplicate skill '{s}' across '{all_skills[s]}' and '{pname}'")
             all_skills[s] = pname
+
+    # Cross-plugin /kanche-<domain>:<skill> reference check (when scanning plugins/ root)
+    if plugins_dir.is_dir():
+        for bdir in bundle_dirs:
+            pname = bdir.name
+            sdir = bdir / "skills"
+            if not sdir.is_dir():
+                continue
+            for sf in sorted(sdir.glob("*/SKILL.md")):
+                if sf.parent.name == "plugin-validate":
+                    continue
+                raw = sf.read_text(encoding="utf-8")
+                for m in CROSS_PLUGIN_CMD_RE.finditer(raw):
+                    target_plugin, target_skill = m.group(1), m.group(2)
+                    if target_skill.endswith("*"):
+                        prefix = target_skill[:-1]
+                        matched = any(
+                            pl == target_plugin and sk.startswith(prefix)
+                            for sk, pl in all_skills.items()
+                        )
+                        if not matched:
+                            errors.append(
+                                f"{pname}/skills/{sf.parent.name}/SKILL.md: unknown wildcard command '/{target_plugin}:{target_skill}'"
+                            )
+                    elif all_skills.get(target_skill) != target_plugin:
+                        errors.append(
+                            f"{pname}/skills/{sf.parent.name}/SKILL.md: unknown command '/{target_plugin}:{target_skill}'"
+                        )
 
     # index.html parity (when checking repo root)
     index_path = repo_root / "index.html"

@@ -18,7 +18,7 @@ description: Orchestrate parallel kanche specialists across DAG tiers or workstr
 1. Partition work so **no two authors touch the same file**.
 2. Set title via `swarm{action:"title", title:"<slug>"}`.
 3. Add domain authors with `workspace:"share"` (isolated working copy) and explicit file ownership + `[done]` post instructions (`@frontend-expert`, `@backend-expert`, `@data-architect`, `@coder`).
-4. Add verifiers (`@reviewer`, `@tester`, `@validator`) with default `workspace:"inherit"` to inspect diffs, run `scripts/graph_health.py` / tests, and post findings to authors by `@name`.
+4. Add verifiers (`@reviewer`, `@tester`, `@validator`) with default `workspace:"inherit"` to inspect diffs, run `plugins/kanche-dev-qa/skills/qa-validate/scripts/graph_health.py` / tests, and post findings to authors by `@name`.
 5. Merge/land each `share` workspace back cleanly before `kill`ing workers.
 
 ### Option B — Dynamic Python `run_workflow`
