@@ -14,7 +14,7 @@ Provides six independently toggleable plugins (`kanche-governance`, `kanche-git`
 ### In-Scope
 - Modular 6-plugin suite under `plugins/kanche-*` covering governance, Git, GitHub CLI (PRs, Issues/Sub-Issues, Projects v2, CI, release notes), Graph Engineering Workflow (P0–P9), Dev/QA, and SRE/Cloud.
 - 23 specialized native Markdown subagents in `plugins/kanche-*/agents/*.md`.
-- Namespaced slash commands exposed as `/kanche-<domain>:<skill>` (58 skills in v1.0.0; 80 skills in v1.1.0).
+- Namespaced slash commands exposed as `/kanche-<domain>:<skill>` (58 skills in v1.0.0; 79 skills in v1.1.0).
 - Local and global registry/marketplace configurations via `.agents/plugins.json` and `.agents/plugins/marketplace.json`.
 - Runtime `PreToolUse` safety hooks (`kanche-governance/hooks.json`), audit trail (`${PLUGIN_DATA}/audit.jsonl`), and MCP App Control Plane (`governance_mcp_server.py`).
 - Root static showcase dashboard (`index.html`) synced with all plugins, agents, and skills.

@@ -20,7 +20,7 @@ Before entering each phase `P0`..`P9`, inspect `${PLUGIN_DATA}/gew-state.json` (
 
 ## Phase Overview (Details in `references/phases-p0-p9.md`)
 
-1. **P0 Discovery:** `@researcher` (`/kanche-gew:graph-steering`), `@scrum-master` (`/kanche-gew:scrum-pbi-create`, `/kanche-gh:issue`), `@git-operator` (`/kanche-git:branch-create`).
+1. **P0 Discovery:** `@researcher` (`/kanche-gew:graph-steering`), `@scrum-master` (`/kanche-gew:scrum-pbi-create`, `/kanche-gh:issue-create`), `@git-operator` (`/kanche-git:branch-create`).
 2. **P1 Impact Subgraphs:** `@analyst` (`/kanche-gew:design-grill` → ≤3x `/kanche-gew:design-specs` ↔ `/kanche-gew:design-specs-review`).
 3. **P2 Architecture & UI:** `@architect`, `@data-architect`, `@designer` (≤3x `/kanche-gew:design-init`, `/kanche-gew:design-adr`, `/kanche-gew:ui-design-stitch` ↔ `/kanche-gew:design-review`).
 4. **P3 Topological DAG:** `@planner`, `@tester` (≤3x `/kanche-gew:planner-tasks`, `/kanche-dev-qa:qa-test-plan`, `/kanche-dev-qa:test-data` ↔ `/kanche-gew:planner-review`) → Gated `/kanche-git:commit`.

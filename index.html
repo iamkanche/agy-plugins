@@ -1006,7 +1006,6 @@
             { name: "/kanche-gh:pr-approve", desc: "Approve a pull request on GitHub, strictly preventing self-approval checks.", gated: true, path: "plugins/kanche-gh/skills/pr-approve/SKILL.md" },
             { name: "/kanche-gh:pr-respond", desc: "Triage PR reviews comments, apply fixes locally, push, and submit replies in-thread.", gated: true, path: "plugins/kanche-gh/skills/pr-respond/SKILL.md" },
             { name: "/kanche-gh:pr-merge", desc: "Merge a pull request on GitHub, with deleting the branch enabled by default.", gated: true, path: "plugins/kanche-gh/skills/pr-merge/SKILL.md" },
-            { name: "/kanche-gh:issue", desc: "Sync local Scrum PBIs (.docs/backlog/{domain}/PBI-*.md) with GitHub Issues and route to issue-* skills.", gated: true, path: "plugins/kanche-gh/skills/issue/SKILL.md" },
             { name: "/kanche-gh:issue-list", desc: "List or show status of GitHub Issues with filters and JSON output. Read-only.", gated: false, path: "plugins/kanche-gh/skills/issue-list/SKILL.md" },
             { name: "/kanche-gh:issue-view", desc: "View full details of a GitHub Issue including parent, sub-issues, and dependencies. Read-only.", gated: false, path: "plugins/kanche-gh/skills/issue-view/SKILL.md" },
             { name: "/kanche-gh:issue-create", desc: "Create a GitHub Issue (standalone, sub-issue, or synced from a local PBI).", gated: true, path: "plugins/kanche-gh/skills/issue-create/SKILL.md" },
@@ -1158,7 +1157,7 @@
                 handle: "@scrum-master",
                 desc: "Specialized subagent for agile backlog management, user story drafting, PBI tracking, and GitHub Issue sync.",
                 writeTools: true,
-                skills: ["/kanche-gew:scrum-pbi-create", "/kanche-gh:issue", "/kanche-gh:issue-sub", "/kanche-gh:project-item"],
+                skills: ["/kanche-gew:scrum-pbi-create", "/kanche-gh:issue-create", "/kanche-gh:issue-sub", "/kanche-gh:project-item"],
                 path: "plugins/kanche-gew/agents/scrum-master.md",
                 theme: "blue"
             },
@@ -1266,7 +1265,7 @@
                 handle: "@gh-operator",
                 desc: "Specialized subagent that handles GitHub integrations (PR lifecycle, Issues & Sub-Issues, Projects v2, CI status, reviews, approvals, and merges).",
                 writeTools: true,
-                skills: ["/kanche-gh:pr-create", "/kanche-gh:pr-list", "/kanche-gh:pr-view", "/kanche-gh:pr-edit", "/kanche-gh:pr-checkout", "/kanche-gh:pr-close", "/kanche-gh:pr-review", "/kanche-gh:pr-approve", "/kanche-gh:pr-respond", "/kanche-gh:pr-merge", "/kanche-gh:issue", "/kanche-gh:issue-sub", "/kanche-gh:project-list", "/kanche-gh:project-item", "/kanche-gh:ci"],
+                skills: ["/kanche-gh:pr-create", "/kanche-gh:pr-list", "/kanche-gh:pr-view", "/kanche-gh:pr-edit", "/kanche-gh:pr-checkout", "/kanche-gh:pr-close", "/kanche-gh:pr-review", "/kanche-gh:pr-approve", "/kanche-gh:pr-respond", "/kanche-gh:pr-merge", "/kanche-gh:issue-create", "/kanche-gh:issue-sub", "/kanche-gh:project-list", "/kanche-gh:project-item", "/kanche-gh:ci"],
                 path: "plugins/kanche-gh/agents/gh-operator.md",
                 theme: "purple"
             },
@@ -1325,7 +1324,7 @@
                 skills: [
                     { name: "/kanche-gew:graph-steering", label: "Graph Steering", path: "plugins/kanche-gew/skills/graph-steering/SKILL.md" },
                     { name: "/kanche-gew:scrum-pbi-create", label: "PBI Register", path: "plugins/kanche-gew/skills/scrum-pbi-create/SKILL.md" },
-                    { name: "/kanche-gh:issue", label: "Issue Sync", path: "plugins/kanche-gh/skills/issue/SKILL.md" },
+                    { name: "/kanche-gh:issue-create", label: "Issue Create (PBI)", path: "plugins/kanche-gh/skills/issue-create/SKILL.md" },
                     { name: "/kanche-git:branch-create", label: "Branch Create", path: "plugins/kanche-git/skills/branch-create/SKILL.md" }
                 ]
             },
@@ -1485,7 +1484,7 @@
             "kanche": {
                 name: "kanche",
                 displayName: "All Kanche Skills",
-                desc: "Unified Antigravity developer plugin bundle packaging a complete 23-agent software development team, 80 skills, runtime PreToolUse safety hooks (hooks.json), token optimization, Graph Engineering Workflows, topological DAG planning, and GitHub CLI PR, Issue/Sub-Issue, and Projects v2 workflows.",
+                desc: "Unified Antigravity developer plugin bundle packaging a complete 23-agent software development team, 79 skills, runtime PreToolUse safety hooks (hooks.json), token optimization, Graph Engineering Workflows, topological DAG planning, and GitHub CLI PR, Issue/Sub-Issue, and Projects v2 workflows.",
                 version: "v1.0.0",
                 theme: "blue",
                 inspectorUrl: "plugins/kanche-governance/plugin.json",
