@@ -4,7 +4,7 @@
 - **Domain:** enterprise
 - **Priority:** P1
 - **Story Points:** 8
-- **Status:** In Progress
+- **Status:** Done
 
 ## Summary
 Complete the `kanche-gh` plugin (`v1.0.0` → `v1.1.0`) by adding 22 balanced domain + core action skills across GitHub Projects v2 (`9`), Issues & Sub-Issues (`9` + upgraded `issue` PBI sync), and remaining PR operations (`4`), while extending `kanche-governance/hooks/destructive_gate.py` to guard destructive `gh` commands and deny `gh pr merge --admin`.
