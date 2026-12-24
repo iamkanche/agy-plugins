@@ -1,31 +1,21 @@
 # Structure Guidelines
 
 ## Repository Layout
-- `plugins/`: Plugin bundle directories.
-  - `kanche/`: Unified plugin directory (`plugin.json` with `"name": "kanche"`, `"version": "0.6.0"`).
-    - `skills/`: Flattened workflow skill directories across 56 skills (`graph-*`, `sdd-*`, `git-*`, `gh-cli-*`, `design-*`, `code-*`, `debug-rca/`, `db-migrate/`, `planner-*`, `qa-*`, `test-data/`, `plugin-validate/`, `security-scan/`, `scrum-pbi-create/`, `token-optimize/`, `team-swarm/`), exposed as `/kanche:<skill-name>`, plus executable scripts under `qa-validate/scripts/` and `plugin-validate/scripts/`.
-    - `agents/`: 19 native Markdown subagents (`researcher`, `scrum-master`, `analyst`, `architect`, `data-architect`, `designer`, `planner`, `coder`, `frontend-expert`, `backend-expert`, `debugger`, `reviewer`, `validator`, `tester`, `security-engineer`, `token-optimizer`, `devops`, `git-operator`, `gh-operator`) in `plugins/kanche/agents/<name>.md`.
-    - `hooks.json` & `hooks/`: Runtime `PreToolUse` hooks (`destructive_gate.py`, `secret_guard.py`).
-    - `rules/`: `AGENTS.md` plus frontmatter-triggered rule files (`destructive-safety.md`, `git-hard-rules.md`, `gh-hard-rules.md`, `workflow-gating.md`, `token-optimization.md`, `output-language.md`, `loop-engineering.md`).
-- `index.html`: Root registry dashboard for browser preview and interactive phase orchestration.
-- `README.md`: Registry global/local installation guidelines and team documentation.
-- `.agents/`: Project-based agent configurations and plugins workspace.
-  - `plugins.json`: Workspace plugin discovery config pointing to `plugins`.
-  - `plugins/marketplace.json`: Local registration mapping single plugin `kanche` to source.
-- `.docs/`: SDD documentation guidelines and metadata.
-  - `guidelines/`: Steering guidelines (`product.md`, `tech.md`, `structure.md`, `rules.md`).
-  - `product/`: Long-term project memory (`memory.md`) and domain product specifications (`git`, `gh-cli`, `sdd`, `design`, `dev`, `planner`, `qa`, `scrum`).
-
-## Module/Layer Boundaries
-- The single unified plugin `kanche` packages all Git, GitHub CLI, SDD, Design, QA, Planner, Dev, and Scrum skills into one cohesive bundle.
-- Skills reference subagents in `plugins/kanche/agents/` and rules in `plugins/kanche/rules/`.
+- `plugins/`: Modular 6-plugin suite:
+  - `kanche-governance/`: Fail-closed hooks (`hooks/`), MCP Control Plane (`mcp/`, `ui/`), `AGENTS.md` + `4` rules, `3` agents, `6` skills.
+  - `kanche-git/`: `git-hard-rules.md`, `1` agent (`git-operator`), `13` skills.
+  - `kanche-gh/`: `gh-hard-rules.md`, `2` agents (`gh-operator`, `devops`), PR, Issue/Sub-Issue, Projects v2, CI, and release-notes skills (`9` in v1.0.0; `31` in v1.1.0).
+  - `kanche-gew/`: `loop-engineering.md`, `6` agents, `18` skills (`graph-*`, `design-*`, `planner-*`, `scrum-pbi-create`, `api-contract`, `team-swarm`, `ui-design-stitch`).
+  - `kanche-dev-qa/`: `9` agents, `10` skills (`code-*`, `db-migrate`, `debug-rca`, `perf-benchmark`, `qa-*`, `test-data`).
+  - `kanche-sre-cloud/`: `2` agents, `2` skills (`incident-response`, `iac-review`).
+- `tests/`: Stdlib `unittest` suite (`test_destructive_gate.py`, `test_secret_guard.py`, `test_mcp_control_plane.py`, `test_validators_and_scanners.py`).
+- `index.html`: Root showcase catalog synced with plugin manifests, agents, and skills.
+- `README.md`, `CHANGELOG.md`, `SECURITY.md`: Registry docs and release history.
+- `.agents/`: Local discovery configs (`plugins.json`, `plugins/marketplace.json`).
+- `.docs/`: Guidelines (`guidelines/`), backlog (`backlog/`), product memory & domain specs (`product/`), and active feature dev docs (`development/{slug}/`).
 
 ## Naming Conventions
-- **Plugin Name:** `"kanche"` (`plugins/kanche/plugin.json`).
-- **Slash Commands / Skills:** Skill directories under `plugins/kanche/skills/` structured as flat directories (`plugins/kanche/skills/<skill-name>/SKILL.md`). Frontmatter specifies `name: <skill-name>` (e.g. `name: sdd-run`, `name: git-commit`, `name: gh-cli-pr-create`). Commands are invoked as `/kanche:<skill-name>`.
-- **Subagents:** Operator subagents are defined as native Antigravity Markdown files under `plugins/kanche/agents/<name>.md`.
-- **Rules:** Consolidated `plugins/kanche/rules/AGENTS.md` and frontmatter-triggered `.md` files in `plugins/kanche/rules/`.
-- **Hooks:** Runtime `PreToolUse` enforcement via `plugins/kanche/hooks.json` and `plugins/kanche/hooks/*.py`.
-
-## Tests and Fixtures
-- Automated structural checks: `plugins/kanche/skills/plugin-validate/scripts/validate_plugin.py` and `plugins/kanche/skills/qa-validate/scripts/graph_health.py`.
+- **Plugin Names:** `kanche-<domain>` (`plugins/kanche-<domain>/plugin.json`).
+- **Slash Commands / Skills:** Flat `plugins/kanche-<domain>/skills/<skill>/SKILL.md`, frontmatter `name: <skill>`, invoked as `/kanche-<domain>:<skill>`.
+- **Subagents:** `plugins/kanche-<domain>/agents/<name>.md`.
+- **Rules:** `rules/AGENTS.md` (no frontmatter, always-on) and `rules/<topic>.md` (`trigger: model_decision`).

@@ -16,7 +16,8 @@ Under no circumstances may an agent or automated workflow (`mode=auto` or `/goal
 | **Remote Git Mutations** | `git push`, `git push --tags`, `git push origin --delete` | Always prompt user showing branch/tag name and target remote. |
 | **History Mutations** | `git commit`, `git merge`, `git rebase` | Always prompt user showing commit message, target branch, and staged diff. |
 | **Deletions & Drops** | `rm`, `rm -rf`, `git rm`, `git branch -d/-D`, `git tag -d`, `git stash drop` | Always prompt user showing exact path/ref to delete and consequences. |
-| **Pull Request Merges** | `gh pr merge` (`--merge`, `--squash`, `--rebase`) | Always prompt user showing PR number, title, target base, and branch deletion flag. |
+| **Pull Request Merges** | `gh pr merge` (`--merge`, `--squash`, `--rebase`; `--admin` denied) | Always prompt user showing PR number, title, target base, and branch deletion flag. |
+| **GitHub Deletions & Mutations** | `gh issue delete/close/transfer`, `gh project delete/close/field-delete/item-delete`, `gh pr close`, `gh release delete/delete-asset`, `gh repo delete/archive`, `gh api -X DELETE` | Inspect target metadata and confirm irreversible warning via `ask_question`. |
 | **Database Resets** | `migrate:fresh`, `migrate:reset`, dropping tables/databases, container purges | Always prompt user with irreversible data-loss warning. |
 
 ## 2. Universal Confirmation Standard

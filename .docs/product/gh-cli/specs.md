@@ -1,19 +1,18 @@
-# GitHub CLI Workflows Specification
+# GitHub CLI Workflows Specification (`kanche-gh` v1.1.0)
 
 ## 1. Overview
-Automates GitHub Pull Request lifecycle operations using the GitHub CLI (`gh`), delegating operations to the specialized `@gh-operator` subagent with safety gating.
+Automates GitHub Pull Request lifecycle, Issues & Sub-Issues, Projects v2, CI inspection, and release notes via the `gh` CLI (`@gh-operator` & `@devops`) with mandatory human gating on mutations and irreversible deletions.
 
-## 2. Included Skills & Commands
-- `/kanche:gh-cli-pr-create`: Opens a pull request on GitHub built from branch commits and diff, gated by mandatory human confirmation.
-- `/kanche:gh-cli-pr-review`: Reviews pull request diff against rules, supports `--json` / `--format=json` export to `review.json`, and posts reviews with `#  Summary`, `## Review Summary`, standard Markdown severity tables (`|---|`), and inline line comments via atomic single-request `gh api` submission.
-- `/kanche:gh-cli-pr-approve`: Approves the current branch's PR on GitHub (strictly prohibits self-approval).
-- `/kanche:gh-cli-pr-merge`: Merges a pull request on GitHub, gated by mandatory human confirmation.
-- `/kanche:gh-cli-pr-respond`: Triages review comments, applies targeted fixes via `/kanche:code-implement`, commits via `/kanche:git-commit`, pushes via `/kanche:git-push`, resolves threads via GraphQL, and replies.
-- `/kanche:gh-cli-pr-list`: Lists open pull requests and shows current branch PR context (read-only).
+## 2. Included Skills (`31`)
+- **Pull Requests (`10`):** `/kanche-gh:pr-list`, `/kanche-gh:pr-view`, `/kanche-gh:pr-create`, `/kanche-gh:pr-edit`, `/kanche-gh:pr-checkout`, `/kanche-gh:pr-close`, `/kanche-gh:pr-review`, `/kanche-gh:pr-approve`, `/kanche-gh:pr-respond`, `/kanche-gh:pr-merge`.
+- **Issues & Sub-Issues (`10`):** `/kanche-gh:issue` (PBI sync hub), `/kanche-gh:issue-list`, `/kanche-gh:issue-view`, `/kanche-gh:issue-create`, `/kanche-gh:issue-edit`, `/kanche-gh:issue-close`, `/kanche-gh:issue-comment`, `/kanche-gh:issue-delete`, `/kanche-gh:issue-sub` (native `gh` 2.x flags + REST API fallback), `/kanche-gh:issue-develop`.
+- **Projects v2 (`9`):** `/kanche-gh:project-list`, `/kanche-gh:project-view`, `/kanche-gh:project-create`, `/kanche-gh:project-edit`, `/kanche-gh:project-close`, `/kanche-gh:project-delete`, `/kanche-gh:project-item`, `/kanche-gh:project-field`, `/kanche-gh:project-link`.
+- **CI & Releases (`2`):** `/kanche-gh:ci`, `/kanche-gh:release-notes`.
 
 ## 3. Product Invariants
-- Prohibition against self-approval.
-- Zero autonomous destructive actions: PR merges (`gh pr merge`) and PR creation pushes (`git push`) strictly require interactive human approval via `default_api:ask_question`.
-- Single-request atomic PR review submissions via `gh api --method POST /repos/{owner}/{repo}/pulls/{pull_number}/reviews --input review.json`.
-- Comment event by default on reviews (`COMMENT`) unless explicitly requested otherwise.
+- Prohibition against self-approval and `gh pr merge --admin` / force-merge.
+- Mandatory interactive confirmation via `default_api:ask_question` on all mutations and irreversible deletions (with target preview first).
+- Projects v2 skills check `gh auth status` and instruct `gh auth refresh -s project` if the `project` scope is missing.
+- Single-request atomic PR review submissions anchored to `headRefOid`, defaulting to `COMMENT`.
+- Zero secrets or local absolute machine paths in GitHub payloads.
 - Skills stand alone with zero caller execution mode dependencies.

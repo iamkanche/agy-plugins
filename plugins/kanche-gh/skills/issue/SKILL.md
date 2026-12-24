@@ -1,34 +1,34 @@
 ---
 name: issue
-description: Sync local Scrum PBIs (.docs/backlog/{domain}/PBI-*.md) with GitHub Issues using gh CLI, gated on mutations.
+description: Sync local Scrum PBIs (.docs/backlog/{domain}/PBI-*.md) with GitHub Issues and route to specialized issue-* and project-item skills.
 ---
 
 # /kanche-gh:issue
 
-**Summary.** Create, list, view, or close GitHub Issues (`@gh-operator` & `@scrum-master`) and link `.docs/backlog/{domain}/PBI-*.md` items to PRs (`Closes #<issue>`). Keep interactive `default_api:ask_question` confirmation gates in the main conversation.
+**Summary.** Backward-compatible Scrum PBI ↔ GitHub Issue sync hub (`@gh-operator` & `@scrum-master`). Delegates detailed operations to `/kanche-gh:issue-list`, `/kanche-gh:issue-view`, `/kanche-gh:issue-create`, `/kanche-gh:issue-edit`, `/kanche-gh:issue-close`, `/kanche-gh:issue-comment`, `/kanche-gh:issue-delete`, `/kanche-gh:issue-sub`, `/kanche-gh:issue-develop`, and `/kanche-gh:project-item`. Keep interactive `default_api:ask_question` confirmation gates in the main conversation.
 
 ## Inputs
 
 - Subcommand: `list` (read-only), `view <num>` (read-only), `create <pbi-path-or-title>`, `close <num>`.
-- `-R <owner>/<repo>` (inferred from `git remote get-url origin` if omitted, matching `permissioned-github`).
+- `-R <owner>/<repo>` (inferred from `git remote get-url origin` if omitted).
 
 ## Steps
 
 1. **Verify Auth & Repo:** Run `gh auth status` and resolve `OWNER_REPO`.
-2. **Read-Only Subcommands (`list`, `view`):**
+2. **Read-Only (`list`, `view`):** Use `/kanche-gh:issue-list` and `/kanche-gh:issue-view`:
    ```bash
    gh issue list -R "$OWNER_REPO" --state open --limit 20
    gh issue view <num> -R "$OWNER_REPO"
    ```
-3. **Create / Sync from PBI (`create`):**
-   - Read target `.docs/backlog/{domain}/PBI-*.md`; compose concise issue title + User Story & Acceptance Criteria body.
-   - **Gate — STOP:** Prompt user via `default_api:ask_question` displaying title, labels, and repo before running `gh issue create`.
-   - Execute `gh issue create -R "$OWNER_REPO" --title "<title>" --body "<body>"` and record the issue URL/number back in the PBI file (`- **GitHub Issue:** #<num>`).
-4. **Close Issue (`close`):**
-   - **Gate — STOP:** Prompt user via `default_api:ask_question` before running `gh issue close <num> -R "$OWNER_REPO"`.
+3. **Create / Sync from PBI (`create`):** Route to `/kanche-gh:issue-create --from-pbi <path>`.
+   - Read target `.docs/backlog/{domain}/PBI-*.md`; compose concise title + User Story & Acceptance Criteria body.
+   - **Gate — STOP:** Prompt via `default_api:ask_question` displaying title, labels, and repo before running `gh issue create`.
+   - Record `- **GitHub Issue:** #<num>` back in the PBI file. Optionally add to a board via `/kanche-gh:project-item`.
+4. **Close (`close`):** Route to `/kanche-gh:issue-close` (gated via `default_api:ask_question`).
+5. **Hierarchy & Branches:** Use `/kanche-gh:issue-sub` for parent/sub-issues and blocked-by links, and `/kanche-gh:issue-develop` for linked feature branches.
 
 ## Rules
 
-- Never create, edit, or close GitHub issues without human confirmation.
+- Never create, edit, close, or delete GitHub issues without human confirmation.
 - Never include secrets or local absolute machine paths in issue bodies.
-- Follow `rules/git-hard-rules.md and rules/gh-hard-rules.md` and `rules/token-optimization.md`.
+- Follow `rules/git-hard-rules.md`, `rules/gh-hard-rules.md`, and `rules/token-optimization.md`.

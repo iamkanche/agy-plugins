@@ -123,6 +123,60 @@ class TestDestructiveGate(unittest.TestCase):
             finally:
                 os.chmod(ro_parent, 0o755)
 
+    def test_gh_destructive_and_readonly_gates(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            env = {"KANCHE_AUDIT_LOG_DIR": tmp}
+            for cmd in (
+                "gh pr merge --admin",
+                "gh pr merge 12 --admin",
+                "gh -R owner/repo pr merge 12 --admin",
+                "gh pr merge 12 --admin=true",
+            ):
+                res = run_cmd(cmd, env)
+                self.assertEqual(res["decision"], "deny", f"Expected deny for: {cmd}")
+
+            for cmd in (
+                "gh pr merge 12",
+                "gh pr close 12",
+                "gh issue delete 12 --yes",
+                "gh issue close 12",
+                "gh issue transfer 12 org/repo",
+                "gh -R owner/repo issue delete 12 --yes",
+                "gh --repo=owner/repo issue close 12",
+                "gh project delete 1 --owner @me",
+                "gh project close 1 --owner @me",
+                "gh project field-delete --id F1",
+                "gh project item-delete 1 --owner @me --id I1",
+                "gh release delete v1.0.0",
+                "gh release delete-asset v1.0.0 asset.zip",
+                "gh repo delete org/repo",
+                "gh repo archive org/repo",
+                "gh api -X DELETE repos/o/r/issues/1/sub_issue",
+                "gh api -XDELETE repos/o/r/issues/1",
+                "gh api --method DELETE repos/o/r/issues/1",
+                "gh api --method=delete repos/o/r/issues/1",
+                "gh -R o/r api repos/o/r/issues/1 -X DELETE",
+            ):
+                res = run_cmd(cmd, env)
+                self.assertEqual(res["decision"], "force_ask", f"Expected force_ask for: {cmd}")
+
+            for safe_cmd in (
+                "gh project list --owner @me",
+                "gh project view 1 --owner @me",
+                "gh project item-list 1 --owner @me",
+                "gh project field-list 1 --owner @me",
+                "gh issue list",
+                "gh issue view 12",
+                "gh issue status",
+                "gh pr list",
+                "gh pr view 12",
+                "gh pr checks 12",
+                "gh api repos/o/r/issues/1/sub_issues",
+                "gh auth status",
+            ):
+                res = run_cmd(safe_cmd, env)
+                self.assertEqual(res["decision"], "allow", f"Expected allow for: {safe_cmd}")
+
 
 if __name__ == "__main__":
     unittest.main()
