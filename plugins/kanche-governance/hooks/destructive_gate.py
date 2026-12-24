@@ -379,6 +379,68 @@ def split_segments(cmd: str) -> list[list[str]]:
     return segments
 
 
+GH_VALUE_OPTS = {"-R", "--repo", "--hostname"}
+
+GH_FORCE_ASK_ACTIONS: dict[str, set[str]] = {
+    "pr": {"close"},
+    "issue": {"delete", "transfer", "close"},
+    "project": {"delete", "field-delete", "item-delete", "close"},
+    "release": {"delete", "delete-asset"},
+    "repo": {"delete", "archive"},
+}
+
+
+def parse_gh_command(tokens: list[str]) -> tuple[str | None, str | None, list[str]]:
+    """Extract (group, action, all_args) from a gh invocation, skipping leading value flags."""
+    all_args = tokens[1:]
+    pos: list[str] = []
+    i = 1
+    while i < len(tokens):
+        tok = tokens[i]
+        if tok == "--":
+            pos.extend(tokens[i + 1 :])
+            break
+        if tok.startswith("--"):
+            if "=" not in tok and tok in GH_VALUE_OPTS and i + 1 < len(tokens):
+                i += 2
+                continue
+            i += 1
+            continue
+        if tok.startswith("-") and tok != "-":
+            if tok in GH_VALUE_OPTS and i + 1 < len(tokens):
+                i += 2
+                continue
+            i += 1
+            continue
+        pos.append(tok)
+        if len(pos) >= 2:
+            break
+        i += 1
+    group = pos[0] if len(pos) >= 1 else None
+    action = pos[1] if len(pos) >= 2 else None
+    return group, action, all_args
+
+
+def _gh_api_is_delete(args: list[str]) -> bool:
+    """Return True when gh api specifies HTTP DELETE via -X or --method."""
+    i = 0
+    while i < len(args):
+        tok = args[i]
+        if tok == "--":
+            break
+        if tok in {"-X", "--method"} and i + 1 < len(args):
+            if args[i + 1].upper() == "DELETE":
+                return True
+            i += 2
+            continue
+        if tok.startswith("--method=") and tok.split("=", 1)[1].upper() == "DELETE":
+            return True
+        if tok.startswith("-X") and len(tok) > 2 and tok[2:].upper() == "DELETE":
+            return True
+        i += 1
+    return False
+
+
 def current_git_branch(repo_dir: str) -> str | None:
     if not repo_dir:
         return None
@@ -832,8 +894,16 @@ def evaluate_command(cmd: str, cwd: str) -> tuple[str, str | None]:
                         ask_reasons.append("git tag deletion requires explicit human confirmation.")
 
             # GitHub CLI rules
-            elif prog == "gh" and len(tokens) >= 3 and tokens[1] == "pr" and tokens[2] == "merge":
-                ask_reasons.append("gh pr merge requires explicit human confirmation.")
+            elif prog == "gh":
+                gh_group, gh_action, gh_args = parse_gh_command(tokens)
+                if gh_group == "pr" and gh_action == "merge":
+                    if "--admin" in gh_args or any(a.startswith("--admin=") for a in gh_args):
+                        return "deny", "Blocked gh pr merge --admin (bypasses branch protections) per gh-hard-rules.md."
+                    ask_reasons.append("gh pr merge requires explicit human confirmation.")
+                elif gh_group == "api" and _gh_api_is_delete(gh_args):
+                    ask_reasons.append("gh api DELETE mutates or deletes remote GitHub resources and requires explicit human confirmation.")
+                elif gh_group in GH_FORCE_ASK_ACTIONS and gh_action in GH_FORCE_ASK_ACTIONS[gh_group]:
+                    ask_reasons.append(f"gh {gh_group} {gh_action} requires explicit human confirmation.")
 
             # find -delete / -exec rules
             elif prog == "find":

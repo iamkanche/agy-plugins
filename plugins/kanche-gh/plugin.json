@@ -1,8 +1,8 @@
 {
   "name": "kanche-gh",
   "displayName": "Kanche GitHub CLI Automation",
-  "version": "1.0.0",
-  "description": "GitHub PR, Issue, CI inspection, headRefOid-anchored inline review automation, and Conventional Changelog release notes (9 skills).",
+  "version": "1.1.0",
+  "description": "GitHub PR lifecycle, Issues & Sub-Issues, Projects v2, CI inspection, headRefOid-anchored inline review automation, and release notes (31 skills).",
   "logo": "assets/logo.svg",
   "homepage": "https://iamkanche.github.io/agy-plugins/",
   "repository": "https://github.com/iamkanche/agy-plugins",
@@ -12,7 +12,7 @@
   },
   "suggestedPrompts": [
     "Run a deep JSON-anchored PR review with /kanche-gh:pr-review",
-    "Open a pull request from the current feature branch with /kanche-gh:pr-create",
-    "Generate release notes from commits since the last tag with /kanche-gh:release-notes"
+    "Manage GitHub Issues and sub-issues with /kanche-gh:issue-sub",
+    "List and update GitHub Projects v2 with /kanche-gh:project-list"
   ]
 }

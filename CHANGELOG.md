@@ -1,5 +1,19 @@
 # Changelog
 
+## v1.1.0 — Complete `kanche-gh` Projects v2, Issues/Sub-Issues & PR Lifecycle
+
+### Added
+- **22 New `kanche-gh` Skills (`9` → `31`; suite total `58` → `80`):**
+  - **Projects v2 (`9`):** `project-list`, `project-view`, `project-create`, `project-edit`, `project-close`, `project-delete`, `project-item`, `project-field`, `project-link`.
+  - **Issues & Sub-Issues (`9`):** `issue-list`, `issue-view`, `issue-create`, `issue-edit`, `issue-close`, `issue-comment`, `issue-delete`, `issue-sub` (native `gh` 2.x flags + REST API fallback), `issue-develop`.
+  - **Pull Requests (`4`):** `pr-view`, `pr-edit`, `pr-checkout`, `pr-close`.
+- **GitHub CLI Runtime Guards (`destructive_gate.py`):** Added flag-aware `parse_gh_command()`; denies `gh pr merge --admin`; gates `gh pr merge/close`, `gh issue delete/close/transfer`, `gh project delete/close/field-delete/item-delete`, `gh release delete/delete-asset`, `gh repo delete/archive`, and `gh api -X/--method DELETE` with `force_ask`.
+- **Unit Tests:** Added `test_gh_destructive_and_readonly_gates` in `tests/test_destructive_gate.py`.
+
+### Changed
+- **Upgraded `/kanche-gh:issue`:** Preserves PBI sync compatibility while routing to `/kanche-gh:issue-*` and `/kanche-gh:project-item`.
+- **Updated Rules & Manifests:** Bumped `kanche-gh/plugin.json` to `1.1.0`; updated `gh-operator.md`, `gh-hard-rules.md`, `destructive-safety.md`, `AGENTS.md`, `index.html`, and `README.md`.
+
 ## v1.0.0 — Enterprise Modular 6-Plugin Suite
 
 ### Breaking Changes

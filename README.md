@@ -4,7 +4,7 @@
 [![Version](https://img.shields.io/badge/version-v1.0.0-emerald?style=flat-square)](plugins/kanche-governance/plugin.json)
 [![Plugins](https://img.shields.io/badge/plugins-6_modular-blue?style=flat-square)](#-modular-6-plugin-suite)
 [![Agents](https://img.shields.io/badge/agents-23_specialized-purple?style=flat-square)](#-23-specialized-subagents)
-[![Skills](https://img.shields.io/badge/skills-58_workflows-amber?style=flat-square)](#-58-slash-commands)
+[![Skills](https://img.shields.io/badge/skills-80_workflows-amber?style=flat-square)](#-80-slash-commands)
 
 Modular, zero-trust enterprise AI plugin suite for **Google Antigravity 2.0**.
 
@@ -14,11 +14,11 @@ Modular, zero-trust enterprise AI plugin suite for **Google Antigravity 2.0**.
 
 ## Modular 6-Plugin Suite
 
-| Plugin | Role | Agents (`23`) | Skills (`58`) | Governance & Runtime |
+| Plugin | Role | Agents (`23`) | Skills (`80`) | Governance & Runtime |
 |---|---|---|---|---|
 | `plugins/kanche-governance` | Fail-closed hooks, DLP, audit trail, SBOM/SAST, token economy, MCP Control Plane | `security-engineer`, `compliance-auditor`, `token-optimizer` (`3`) | `security-scan`, `sbom-audit`, `compliance-check`, `audit-log`, `token-optimize`, `plugin-validate` (`6`) | `hooks.json`, `mcp_config.json`, `AGENTS.md` (`~337` tok) + `4` `model_decision` rules |
 | `plugins/kanche-git` | Human-gated Git workflows (commits, branches, tags, rebases, stashes) | `git-operator` (`1`) | `branch-create`, `branch-delete`, `commit`, `fetch`, `pull`, `push`, `rebase`, `stash`, `status`, `switch`, `tag-create`, `tag-delete`, `tag-push` (`13`) | `git-hard-rules.md` (`model_decision`) |
-| `plugins/kanche-gh` | GitHub PR, Issue, CI inspection, inline review automation & release notes | `gh-operator`, `devops` (`2`) | `ci`, `issue`, `pr-approve`, `pr-create`, `pr-list`, `pr-merge`, `pr-respond`, `pr-review`, `release-notes` (`9`) | `gh-hard-rules.md` (`model_decision`) |
+| `plugins/kanche-gh` | GitHub PR lifecycle, Issues & Sub-Issues, Projects v2, CI inspection, inline review & release notes | `gh-operator`, `devops` (`2`) | `ci`, `issue`, `issue-*` (`9`), `pr-*` (`10`), `project-*` (`9`), `release-notes` (`31`) | `gh-hard-rules.md` (`model_decision`) |
 | `plugins/kanche-gew` | 10-phase Graph Engineering Workflow (`P0`–`P9`), specs, ADRs, API contracts, DAG planning | `researcher`, `analyst`, `architect`, `designer`, `planner`, `scrum-master` (`6`) | `6` `graph-*`, `team-swarm`, `scrum-pbi-create`, `design-*`, `ui-design-stitch`, `api-contract`, `planner-*` (`18`) | `loop-engineering.md` (`model_decision`) |
 | `plugins/kanche-dev-qa` | Implementation, simplification, DB migrations, RCA debugging, perf profiling, QA & AST health | `coder`, `frontend-expert`, `backend-expert`, `data-architect`, `debugger`, `perf-profiler`, `reviewer`, `tester`, `validator` (`9`) | `code-implement`, `code-simplify`, `code-review`, `db-migrate`, `debug-rca`, `perf-benchmark`, `qa-test-plan`, `test-data`, `qa-review`, `qa-validate` (`10`) | Zero always-on rule overhead |
 | `plugins/kanche-sre-cloud` | Day-2 incident triage, postmortems, Terraform/K8s/Docker security & FinOps | `sre-incident`, `cloud-infra` (`2`) | `incident-response`, `iac-review` (`2`) | Zero always-on rule overhead |
@@ -70,13 +70,13 @@ done
 
 ---
 
-## 58 Slash Commands
+## 80 Slash Commands
 
 Commands are namespaced by owning plugin (`/kanche-<domain>:<skill>`):
 
 - **`/kanche-governance:*` (`6`):** `security-scan`, `sbom-audit`, `compliance-check`, `audit-log`, `token-optimize`, `plugin-validate`
 - **`/kanche-git:*` (`13`):** `branch-create`, `branch-delete`, `commit`, `fetch`, `pull`, `push`, `rebase`, `stash`, `status`, `switch`, `tag-create`, `tag-delete`, `tag-push`
-- **`/kanche-gh:*` (`9`):** `ci`, `issue`, `pr-approve`, `pr-create`, `pr-list`, `pr-merge`, `pr-respond`, `pr-review`, `release-notes`
+- **`/kanche-gh:*` (`31`):** `ci`, `issue`, `issue-list`, `issue-view`, `issue-create`, `issue-edit`, `issue-close`, `issue-comment`, `issue-delete`, `issue-sub`, `issue-develop`, `pr-approve`, `pr-checkout`, `pr-close`, `pr-create`, `pr-edit`, `pr-list`, `pr-merge`, `pr-respond`, `pr-review`, `pr-view`, `project-list`, `project-view`, `project-create`, `project-edit`, `project-close`, `project-delete`, `project-item`, `project-field`, `project-link`, `release-notes`
 - **`/kanche-gew:*` (`18`):** `graph-run`, `graph-continue`, `graph-init`, `graph-init-update`, `graph-steering`, `graph-sync`, `team-swarm`, `scrum-pbi-create`, `design-grill`, `design-specs`, `design-specs-review`, `design-init`, `design-adr`, `design-review`, `ui-design-stitch`, `api-contract`, `planner-tasks`, `planner-review`
 - **`/kanche-dev-qa:*` (`10`):** `code-implement`, `code-simplify`, `code-review`, `db-migrate`, `debug-rca`, `perf-benchmark`, `qa-test-plan`, `test-data`, `qa-review`, `qa-validate`
 - **`/kanche-sre-cloud:*` (`2`):** `incident-response`, `iac-review`
