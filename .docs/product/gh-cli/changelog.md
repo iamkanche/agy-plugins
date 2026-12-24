@@ -17,11 +17,10 @@
 - Unified subagent `@gh-operator` on `model: flash`.
 
 ## 2026-12-25 — gh-projects-issues-pr-complete (`v1.1.0`)
-- Added 22 new `kanche-gh` skills (`9` → `31`; suite total `58` → `80`):
+- Added 22 new `kanche-gh` skills and removed redundant `/kanche-gh:issue` (`9` → `30`; suite total `58` → `79`):
   - Projects v2 (`9`): `project-{list,view,create,edit,close,delete,item,field,link}`.
   - Issues & Sub-Issues (`9`): `issue-{list,view,create,edit,close,comment,delete,sub,develop}`.
   - Pull Requests (`4`): `pr-{view,edit,checkout,close}`.
-- Upgraded `/kanche-gh:issue` to route to `/kanche-gh:issue-*` and `/kanche-gh:project-item`.
 - Added flag-aware `parse_gh_command()` and `gh` deny/force_ask guards in `plugins/kanche-governance/hooks/destructive_gate.py`.
 - Added `test_gh_destructive_and_readonly_gates` in `tests/test_destructive_gate.py` and synced `index.html`, `README.md`, and `CHANGELOG.md`.
 

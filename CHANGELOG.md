@@ -11,7 +11,7 @@
 - **Unit Tests:** Added `test_gh_destructive_and_readonly_gates` in `tests/test_destructive_gate.py`.
 
 ### Changed
-- **Upgraded `/kanche-gh:issue`:** Preserves PBI sync compatibility while routing to `/kanche-gh:issue-*` and `/kanche-gh:project-item`.
+- **Removed redundant `/kanche-gh:issue`:** Consolidated onto `/kanche-gh:issue-list`, `/kanche-gh:issue-view`, `/kanche-gh:issue-create --from-pbi`, and `/kanche-gh:issue-close` (`30` skills in `kanche-gh`, `79` total).
 - **Updated Rules & Manifests:** Bumped `kanche-gh/plugin.json` to `1.1.0`; updated `gh-operator.md`, `gh-hard-rules.md`, `destructive-safety.md`, `AGENTS.md`, `index.html`, and `README.md`.
 
 ## v1.0.0 — Enterprise Modular 6-Plugin Suite
