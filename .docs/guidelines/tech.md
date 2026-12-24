@@ -1,37 +1,33 @@
 # Technical Guidelines
 
 ## Tech Stack
-- **Core:** HTML5, Vanilla JavaScript (ES6+).
-- **Styling:** CSS3 (Vanilla CSS, custom variables, glassmorphism design layouts).
-- **Build/Lint:** Static website repository. No compile or bundle step required.
-- **Tooling:** Git, GitHub CLI (gh) for remote repository and PR actions.
-
-## Frameworks & Key Libraries
-- Google Antigravity SDK & Built-in Skill templates.
-- Google Fonts (`Outfit`, `Plus Jakarta Sans`) loaded dynamically in `index.html`.
+- **Catalog Dashboard:** HTML5, Vanilla CSS3, Vanilla JavaScript (ES6+) in `index.html` (no build step).
+- **Hooks, Validators & MCP Control Plane:** Pure Python 3 stdlib (zero external dependencies).
+- **Tooling:** Git, GitHub CLI (`gh` 2.x, including Projects v2 and native sub-issue flags with REST API fallback).
 
 ## Data Stores & Configs
-- Local Registry & Discovery: `.agents/plugins.json` and `.agents/plugins/marketplace.json`.
-- Plugin manifests & hooks: `plugins/kanche/plugin.json` and `plugins/kanche/hooks.json` (`hooks/destructive_gate.py`, `hooks/secret_guard.py`).
-- Subagent definitions: native Antigravity Markdown subagents (`plugins/kanche/agents/*.md` with `subagent: true`, `mainAgent: false`, native tool grants).
-- Rules: consolidated `plugins/kanche/rules/AGENTS.md` plus frontmatter-triggered `plugins/kanche/rules/*.md`.
-- Skill definitions: `SKILL.md` frontmatters (`name: <skill-name>`) under flattened directories `plugins/kanche/skills/<skill-name>/SKILL.md`.
-- SDD / Graph workflow configurations: `.docs/settings.json`.
-- Persistent state: `.docs/product/memory.md`.
+- Local Discovery: `.agents/plugins.json` and `.agents/plugins/marketplace.json`.
+- Plugin Manifests: `plugins/kanche-*/plugin.json`.
+- Hooks & MCP: `plugins/kanche-governance/hooks.json`, `plugins/kanche-governance/mcp_config.json`.
+- Runtime State & Audit: `${PLUGIN_DATA}/gew-state.json` and `${PLUGIN_DATA}/audit.jsonl` (default `~/.gemini/antigravity/plugin_data/kanche-governance`).
+- Subagents: `plugins/kanche-*/agents/*.md` (`subagent: true`, `mainAgent: false`, valid native tool grants).
+- Rules: consolidated always-on `plugins/kanche-governance/rules/AGENTS.md` plus frontmatter-triggered `model_decision` rules.
+- Skills: flattened single-level `plugins/kanche-*/skills/<skill>/SKILL.md` with YAML `name` and `description` (no `model:` key).
+- Workflow Config & Memory: `.docs/settings.json` and `.docs/product/memory.md`.
 
 ## Build/Test/Lint/Run Commands
-- Plugin self-validation: `python3 plugins/kanche/skills/plugin-validate/scripts/validate_plugin.py .`
-- Graph & AST health diagnostics: `python3 plugins/kanche/skills/qa-validate/scripts/graph_health.py .`
-- Verification also covers browser rendering of `index.html`, hook contract tests, and JS syntax checks.
-
-## External Services & Integrations
-- GitHub Repository Host (git clone/push/pull).
-- GitHub API (via `gh` CLI) for pull request reviews, comments, and approvals (`gh-cli-pr-*` workflows).
-- Playwright MCP / Chrome DevTools MCP for automated browser E2E, visual regression verification, and UI console log capture (`/kanche:qa-validate`, `/kanche:qa-review`).
+```bash
+python3 -B plugins/kanche-governance/skills/plugin-validate/scripts/validate_plugin.py .
+python3 -B plugins/kanche-dev-qa/skills/qa-validate/scripts/graph_health.py .
+python3 -B plugins/kanche-governance/skills/security-scan/scripts/security_scan.py . --json
+python3 -B plugins/kanche-governance/skills/sbom-audit/scripts/sbom_check.py . --json
+python3 -B plugins/kanche-governance/skills/token-optimize/scripts/token_audit.py . --check --json
+python3 -B -m unittest discover -s tests -v
+```
 
 ## Known Technical Constraints
-- Destructive operations policy: all destructive and remote-mutating actions (`git push`, `git commit`, `rm`, `rm -rf`, branch/tag deletion, PR merge) MUST gate on interactive human confirmation via `default_api:ask_question` unconditionally. (Grounded in `plugins/kanche/rules/destructive-safety.md` and `.docs/product/memory.md`.)
-- Skills stand alone: individual skills are decoupled and never embed auto-mode bypass branches or caller-mode checks.
-- AI Model routing: all 19 subagents in `plugins/kanche/agents/*.md` run on `model: flash` (Gemini Flash High) when invoked via `invoke_subagent` / `run_workflow`.
-- Safety invariants (protected-branch refusal, no force-push, no `--no-verify`, secrets detection, self-approval prohibition) are unconditional.
-- Skill directories inside `plugins/kanche/skills/` use a flattened single-level directory structure (`plugins/kanche/skills/<skill-name>/SKILL.md`) for CLI plugin installation compatibility, and frontmatters specify `name: <skill-name>` so Antigravity registers slash commands as `/kanche:<skill-name>`.
+- **Token Budgets:** `ALWAYS_ON_CAP_BYTES = 3500`, `RULE_MAX_BYTES = 24000`, `SKILL_MAX_BYTES = 6000` (enforced by `token_audit.py`).
+- **Destructive Safety:** Every destructive or remote-mutating command MUST gate on `default_api:ask_question` and be covered by `destructive_gate.py`.
+- **Skills Stand Alone:** No caller-mode checks or auto-mode bypass branches inside individual `SKILL.md` files.
+- **No Legacy Identifiers:** Zero references to `/kanche:<skill>`, `/git:`, `plugins/kanche/`, `agent.json`, or `{NNN}_{slug}` in `SKILL.md` files.
+- **Catalog Parity:** `index.html` command arrays and `agentsData` must exactly match `plugins/kanche-*/skills/` and `plugins/kanche-*/agents/`.
