@@ -1,5 +1,17 @@
 # Changelog
 
+## v1.2.0 — `kanche-gh-flow` GitHub-First Orchestrator (GEW v2)
+
+### Added
+- **New 7th Plugin `plugins/kanche-gh-flow/` (`6` skills; suite total `79` → `85`):**
+  - `issue-plan`, `issue-start`, `issue-finish`, `flow-run`, `flow-continue`, `board-status` leaving `plugins/kanche-gew/` untouched for local-first workflows.
+  - `rules/gh-flow-rules.md` (`trigger: model_decision`, zero always-on overhead).
+  - Zero-dependency stdlib helper `scripts/github_context.py` (settings loader, idempotent `<!-- gew:* -->` section upsert, next-unblocked SBI picker, read-only local env health check, atomic `gew-state.json` persistence).
+- **Control Plane GitHub Flow Telemetry (`kanche-governance` `1.1.0`):** Added `github` telemetry block, `set_github_context` MCP tool, optional `refresh_github` live sync, **GitHub Flow (PBI / SBIs)** KPI card, and **Sync GitHub** button in `dashboard.html`.
+- **Worktree Safety Gate (`destructive_gate.py`):** Gates `git worktree remove` and `git worktree prune` with `force_ask` (`git worktree list` remains `allow`).
+- **Issue Templates & ADR:** Added `.github/ISSUE_TEMPLATE/{pbi,sbi}.yml`, `.docs/settings.json` `source_of_truth: "github"` + `github` block, and `.docs/product/gh-cli/ADR-004-per-task-container-isolation.md`.
+- **Tests:** Added `tests/test_github_context.py` and expanded `tests/test_destructive_gate.py` and `tests/test_mcp_control_plane.py`.
+
 ## v1.1.0 — Complete `kanche-gh` Projects v2, Issues/Sub-Issues & PR Lifecycle
 
 ### Added

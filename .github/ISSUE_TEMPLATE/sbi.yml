@@ -1,0 +1,50 @@
+name: "SBI (Sub-Issue Task)"
+description: "Create a Sub-Issue (SBI) linked to a Parent PBI for /kanche-gh-flow."
+title: "[SBI]: "
+labels: ["sbi"]
+body:
+  - type: input
+    id: parent_pbi
+    attributes:
+      label: Parent PBI
+      description: Parent issue number or URL (link via --parent).
+      placeholder: "#123"
+    validations:
+      required: true
+  - type: dropdown
+    id: tier
+    attributes:
+      label: Topological Dependency Tier
+      options:
+        - "Tier 0 — Models, Contracts & Schemas"
+        - "Tier 1 — Core Services, Hooks & Scripts"
+        - "Tier 2 — UI, Controllers, Skills & Docs"
+        - "Tier 3 — Tests, CI & Verification"
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: Implementation Scope & Target Files
+      description: Specific files or modules touched by this SBI.
+      placeholder: "- path/to/file"
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance_criteria
+    attributes:
+      label: Acceptance Criteria
+      placeholder: "- [ ] Given ..., When ..., Then ..."
+    validations:
+      required: true
+  - type: input
+    id: blocked_by
+    attributes:
+      label: Dependencies (blocked-by)
+      description: Comma-separated issue numbers that must close before starting.
+      placeholder: "#124, #125"
+  - type: textarea
+    id: concerns_decisions
+    attributes:
+      label: Concerns & Decisions
+      description: Implementation notes, edge cases, or trade-offs discovered during work.

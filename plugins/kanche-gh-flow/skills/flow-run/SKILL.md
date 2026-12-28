@@ -1,0 +1,34 @@
+---
+name: flow-run
+description: GitHub-first P0-P9 orchestrator (GEW v2) using Parent PBIs, SBI sub-issues, living issue comments, Projects v2, and isolated worktrees.
+---
+
+# /kanche-gh-flow:flow-run
+
+**Summary.** Drive a feature end-to-end (**P0–P9**) using **GitHub Issues & Projects v2 as the primary source of truth** (leaves `kanche-gew` untouched for local-first repos). Reuses existing `@researcher`, `@analyst`, `@architect`, `@planner`, `@coder`, `@frontend-expert`, `@backend-expert`, `@reviewer`, `@validator`, `@tester`, `@security-engineer`, `@devops`, `@git-operator`, and `@gh-operator` specialists.
+
+## Inputs
+
+- `<#num | "brief">` (positional, required) — existing GitHub Issue number (`#42`) or new feature brief.
+- `--source=github|hybrid|local` — overrides `.docs/settings.json` `source_of_truth` (default `"github"`).
+- `--epic-branch` — use one shared feature branch/PR for the entire Parent PBI instead of `per-sbi` PRs.
+- `--from=<phase>` / `--until=<phase>` — phase bounds (`P0`..`P9`).
+
+## Phase Control Check (`gew-state.json`)
+
+Before entering each phase `P0`..`P9`, inspect `${PLUGIN_DATA}/gew-state.json` for `(workspace_path, slug/issue)`. If `action == "stop"`, halt and ask whether to resume.
+
+## Phases (GitHub-First Mapping)
+
+1. **P0 Discovery & PBI Setup:** Load settings (`github_context.py load-settings`). If given a brief, run `/kanche-gh-flow:issue-plan` (human review gate → creates Parent PBI + SBIs + adds to Project v2 `Todo`). If given `#<num>`, inspect via `/kanche-gh:issue-view`.
+2. **P1 Impact & Specs Loop (≤3x):** `@analyst` runs `/kanche-gew:design-grill` → `/kanche-gew:design-specs` ↔ `/kanche-gew:design-specs-review`. Store approved specs inside the Parent PBI body (`<!-- gew:specs:start -->...<!-- gew:specs:end -->`) via gated `/kanche-gh:issue-edit` (mirror to `.docs/` only in `hybrid` mode).
+3. **P2 Architecture & Decisions Loop (≤3x):** `@architect` runs `/kanche-gew:design-init` & `/kanche-gew:design-adr` ↔ `/kanche-gew:design-review`. Post/update living `<!-- gew:design -->` and `<!-- gew:decisions -->` comments on the Parent PBI (gated `/kanche-gh:issue-comment`).
+4. **P3 SBI Sub-Issue DAG:** Ensure all `Tier 0–3` SBI sub-issues exist with `--parent #<pbi>` and `--blocked-by` edges (via `/kanche-gh:issue-sub` / `/kanche-gh-flow:issue-plan`) and are on Project v2 (`Todo`).
+5. **P4–P5 Per-SBI Build & QA Loop (≤3x):** Start target or next unblocked SBI via `/kanche-gh-flow:issue-start` (dependency guard, assign `@me`, `In Progress`, worktree, env check). Implement via `/kanche-dev-qa:code-implement` → `/kanche-dev-qa:code-simplify` ↔ `/kanche-dev-qa:code-review` & `/kanche-dev-qa:qa-review`. Run `/kanche-governance:security-scan` + `/kanche-dev-qa:qa-validate` (≤3x `/kanche-dev-qa:debug-rca`).
+6. **P6 Deploy & PR Loop (≤3x):** Run `/kanche-gh-flow:issue-finish` (gated `<!-- gew:qa -->` comment, push, PR with `Closes #<sbi>` / `Part of #<pbi>`, Project `In Review`, `/kanche-gh:ci`, `/kanche-gh:pr-review` ↔ `/kanche-gh:pr-respond`).
+7. **P7–P9 Merge, Worktree Cleanup & Parent Rollup:** Gated `/kanche-gh:pr-merge` → SBI `Done` → gated worktree removal → Parent PBI `subIssuesSummary` rollup & close when all SBIs close. Optional `/kanche-gew:graph-sync` to update `.docs/product/memory.md`.
+
+## Rules
+
+- Every GitHub mutation, commit, push, PR create/merge, and worktree removal remains human-gated via `default_api:ask_question`.
+- Follow `rules/gh-flow-rules.md`, `rules/destructive-safety.md`, and `rules/loop-engineering.md`.
