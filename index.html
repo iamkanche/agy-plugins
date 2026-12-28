@@ -1029,10 +1029,10 @@
         ];
 
         const ghFlowCommands = [
-            { name: "/kanche-gh-flow:flow-run", desc: "GitHub-first P0-P9 orchestrator (GEW v2) using Parent PBIs, SBI sub-issues, Projects v2, and worktrees.", gated: true, path: "plugins/kanche-gh-flow/skills/flow-run/SKILL.md" },
+            { name: "/kanche-gh-flow:flow-run", desc: "GitHub-first P0-P9 orchestrator (GEW v2) with two-stage --pbi-only/--parent handoff, Projects v2, and worktrees.", gated: true, path: "plugins/kanche-gh-flow/skills/flow-run/SKILL.md" },
             { name: "/kanche-gh-flow:flow-verify", desc: "Secured headless Playwright verification saving scrubbed evidence to gitignored .docs/testing/issue-<num>/.", gated: false, path: "plugins/kanche-gh-flow/skills/flow-verify/SKILL.md" },
-            { name: "/kanche-gh-flow:flow-continue", desc: "Resume a GitHub-first P0-P9 flow purely from GitHub Issue, PR, and Project v2 state.", gated: false, path: "plugins/kanche-gh-flow/skills/flow-continue/SKILL.md" },
-            { name: "/kanche-gh-flow:issue-plan", desc: "Draft Parent PBI + auto-decomposed SBI sub-issues with dependencies and Project v2 Todo status.", gated: true, path: "plugins/kanche-gh-flow/skills/issue-plan/SKILL.md" },
+            { name: "/kanche-gh-flow:flow-continue", desc: "Resume a GitHub-first P0-P9 flow from GitHub state (routes --pbi-only PBIs to P3 via --from=P3).", gated: false, path: "plugins/kanche-gh-flow/skills/flow-continue/SKILL.md" },
+            { name: "/kanche-gh-flow:issue-plan", desc: "Draft Parent PBI (--pbi-only) and/or deduplicated SBI sub-issues (--parent=#<num>) with Project v2 Todo status.", gated: true, path: "plugins/kanche-gh-flow/skills/issue-plan/SKILL.md" },
             { name: "/kanche-gh-flow:issue-start", desc: "Start an SBI (--next supported) with blockedBy guard, @me assign, In Progress, worktree, and env check.", gated: true, path: "plugins/kanche-gh-flow/skills/issue-start/SKILL.md" },
             { name: "/kanche-gh-flow:issue-finish", desc: "Post QA summary, open linked PR (Closes/Part of), transition status, clean worktree, and roll up Parent PBI.", gated: true, path: "plugins/kanche-gh-flow/skills/issue-finish/SKILL.md" },
             { name: "/kanche-gh-flow:board-status", desc: "Show compact digest of a Project v2 board or Parent PBI with SBI progress, blockers, and PRs. Read-only.", gated: false, path: "plugins/kanche-gh-flow/skills/board-status/SKILL.md" }

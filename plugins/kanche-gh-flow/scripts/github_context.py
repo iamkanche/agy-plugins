@@ -51,6 +51,7 @@ DEFAULT_SETTINGS: dict[str, Any] = {
 }
 
 TIER_LABEL_RE = re.compile(r"^(?:tier-|t)(\d+)$", re.IGNORECASE)
+_SBI_TITLE_PREFIX_RE = re.compile(r"^(?:\[?sbi(?:-\d+)?\]?[:\s-]+)", re.IGNORECASE)
 
 
 def _utc_now() -> str:
@@ -150,6 +151,69 @@ def pick_next_unblocked_sbi(sub_issues: list[dict[str, Any]]) -> dict[str, Any] 
         return None
     candidates.sort(key=lambda t: (t[0], t[1]))
     return candidates[0][2]
+
+
+def _normalize_sbi_title(title: str) -> str:
+    """Normalize an SBI title by stripping optional [SBI]/SBI-n prefixes and punctuation."""
+    cleaned = title.strip().lower()
+    cleaned = _SBI_TITLE_PREFIX_RE.sub("", cleaned)
+    cleaned = re.sub(r"[^a-z0-9]+", " ", cleaned)
+    return cleaned.strip()
+
+
+def filter_new_sbi_drafts(
+    existing_sub_issues: list[dict[str, Any]] | dict[str, Any],
+    drafted_sbis: list[dict[str, Any]],
+) -> dict[str, Any]:
+    """Filter drafted SBIs against existing sub-issues (and within the same draft batch)."""
+    raw_existing: Any = existing_sub_issues
+    if isinstance(raw_existing, dict):
+        raw_existing = raw_existing.get("subIssues", raw_existing)
+        if isinstance(raw_existing, dict):
+            raw_existing = raw_existing.get("nodes") or []
+    existing_list = [item for item in raw_existing if isinstance(item, dict)] if isinstance(raw_existing, list) else []
+
+    existing_map: dict[str, dict[str, Any]] = {}
+    for item in existing_list:
+        title = str(item.get("title") or "")
+        norm = _normalize_sbi_title(title)
+        if norm and norm not in existing_map:
+            existing_map[norm] = {"number": item.get("number"), "title": title}
+
+    to_create: list[dict[str, Any]] = []
+    skipped: list[dict[str, Any]] = []
+    seen_drafts: dict[str, str] = {}
+    for draft in drafted_sbis:
+        if not isinstance(draft, dict):
+            continue
+        title = str(draft.get("title") or "")
+        norm = _normalize_sbi_title(title)
+        if norm and norm in existing_map:
+            skipped.append(
+                {
+                    "draft": draft,
+                    "matched_number": existing_map[norm]["number"],
+                    "matched_title": existing_map[norm]["title"],
+                }
+            )
+        elif norm and norm in seen_drafts:
+            skipped.append(
+                {
+                    "draft": draft,
+                    "matched_number": None,
+                    "matched_title": seen_drafts[norm],
+                }
+            )
+        else:
+            to_create.append(draft)
+            if norm:
+                seen_drafts[norm] = title
+
+    return {
+        "existing_count": len(existing_list),
+        "to_create": to_create,
+        "skipped": skipped,
+    }
 
 
 def check_local_env(env_cfg: dict[str, Any], cwd: Path | str) -> dict[str, Any]:
@@ -254,6 +318,10 @@ def update_gew_github_state(
 
     existing = ws_obj.get("github") if isinstance(ws_obj.get("github"), dict) else {}
     merged_ctx = dict(existing)
+    if "pbi_issue" in github_ctx and existing.get("pbi_issue") != github_ctx.get("pbi_issue"):
+        for stale_key in ("active_sbi", "active_sbi_title", "active_sbi_status"):
+            if stale_key not in github_ctx:
+                merged_ctx.pop(stale_key, None)
     merged_ctx.update(github_ctx)
     merged_ctx["updated_at"] = _utc_now()
     ws_obj["github"] = merged_ctx
@@ -283,6 +351,10 @@ def main(argv: list[str] | None = None) -> int:
     p_next = sub.add_parser("pick-next", help="Pick next unblocked SBI from gh issue JSON stdin/file")
     p_next.add_argument("--input", default="-", help="JSON file path or '-' for stdin")
 
+    p_dedupe = sub.add_parser("dedupe-sbis", help="Filter drafted SBIs against existing sub-issues")
+    p_dedupe.add_argument("--existing", default="-", help="JSON file path or '-' for stdin")
+    p_dedupe.add_argument("--drafts", required=True, help="JSON file path containing drafted SBI dicts")
+
     p_env = sub.add_parser("check-env", help="Run read-only local env health check")
     p_env.add_argument("--workspace", default=".")
 
@@ -309,6 +381,14 @@ def main(argv: list[str] | None = None) -> int:
         picked = pick_next_unblocked_sbi(subs if isinstance(subs, list) else [])
         sys.stdout.write(json.dumps(picked, indent=2) + "\n")
         return 0 if picked is not None else 1
+    if ns.action == "dedupe-sbis":
+        raw_existing = sys.stdin.read() if ns.existing == "-" else Path(ns.existing).read_text(encoding="utf-8")
+        existing_data = json.loads(raw_existing)
+        drafts_data = json.loads(Path(ns.drafts).read_text(encoding="utf-8"))
+        drafts_list = drafts_data if isinstance(drafts_data, list) else []
+        res = filter_new_sbi_drafts(existing_data, drafts_list)
+        sys.stdout.write(json.dumps(res, indent=2) + "\n")
+        return 0
     if ns.action == "check-env":
         cfg = load_github_settings(ns.workspace)
         res = check_local_env(cfg.get("github", {}).get("env_check", {}), ns.workspace)

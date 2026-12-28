@@ -3,11 +3,13 @@
 
 from __future__ import annotations
 
+import io
 import json
 import socket
 import sys
 import tempfile
 import unittest
+from contextlib import redirect_stdout
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -113,6 +115,104 @@ class TestGithubContext(unittest.TestCase):
             raw = json.loads((data_dir / "gew-state.json").read_text(encoding="utf-8"))
             self.assertEqual(raw["workspaces"][str(ws)]["slugs"]["demo"]["action"], "stop")
             self.assertEqual(raw["workspaces"][str(ws)]["github"]["sbi_total"], 4)
+
+    def test_filter_new_sbi_drafts_deduplicates_normalized_titles(self) -> None:
+        existing_graphql = {
+            "subIssues": {
+                "nodes": [
+                    {"number": 101, "title": "[SBI]: Add Auth Middleware"},
+                    {"number": 102, "title": "SBI-2: Create User Table!"},
+                ]
+            }
+        }
+        drafts = [
+            {"title": "sbi: add auth middleware"},
+            {"title": "[SBI-9] Create User Table"},
+            {"title": "[SBI]: Add Rate Limiter"},
+            {"title": "Add rate limiter!"},
+            {"title": "[SBI]: Write Unit Tests"},
+        ]
+        res = gc.filter_new_sbi_drafts(existing_graphql, drafts)
+        self.assertEqual(res["existing_count"], 2)
+        self.assertEqual([d["title"] for d in res["to_create"]], ["[SBI]: Add Rate Limiter", "[SBI]: Write Unit Tests"])
+        self.assertEqual(len(res["skipped"]), 3)
+        self.assertEqual(res["skipped"][0]["matched_number"], 101)
+        self.assertEqual(res["skipped"][1]["matched_number"], 102)
+        self.assertIsNone(res["skipped"][2]["matched_number"])
+        self.assertEqual(res["skipped"][2]["matched_title"], "[SBI]: Add Rate Limiter")
+
+    def test_cli_dedupe_sbis_subcommand(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            tdir = Path(tmp)
+            existing_file = tdir / "existing.json"
+            drafts_file = tdir / "drafts.json"
+            existing_file.write_text(
+                json.dumps([{"number": 55, "title": "[SBI]: Schema Migration"}]),
+                encoding="utf-8",
+            )
+            drafts_file.write_text(
+                json.dumps(
+                    [
+                        {"title": "SBI-1: schema migration"},
+                        {"title": "[SBI]: API Handler"},
+                    ]
+                ),
+                encoding="utf-8",
+            )
+            buf = io.StringIO()
+            with redirect_stdout(buf):
+                rc = gc.main(["dedupe-sbis", "--existing", str(existing_file), "--drafts", str(drafts_file)])
+            self.assertEqual(rc, 0)
+            payload = json.loads(buf.getvalue())
+            self.assertEqual(payload["existing_count"], 1)
+            self.assertEqual([d["title"] for d in payload["to_create"]], ["[SBI]: API Handler"])
+            self.assertEqual(payload["skipped"][0]["matched_number"], 55)
+
+    def test_update_gew_github_state_resets_stale_active_sbi_on_new_pbi(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp_data, tempfile.TemporaryDirectory() as tmp_ws:
+            data_dir = Path(tmp_data)
+            ws = Path(tmp_ws).resolve()
+            (data_dir / "gew-state.json").write_text(
+                json.dumps(
+                    {
+                        "version": 1,
+                        "workspaces": {
+                            str(ws): {
+                                "slugs": {"demo": {"phase": "P4", "action": "stop"}},
+                                "default": None,
+                                "github": {
+                                    "pbi_issue": 42,
+                                    "active_sbi": 43,
+                                    "active_sbi_title": "Old SBI",
+                                    "active_sbi_status": "In Progress",
+                                    "sbi_done": 1,
+                                    "sbi_total": 3,
+                                },
+                            }
+                        },
+                    }
+                ),
+                encoding="utf-8",
+            )
+            saved = gc.update_gew_github_state(
+                ws,
+                {
+                    "pbi_issue": 68,
+                    "pbi_title": "New PBI-only",
+                    "project_status": "Todo",
+                    "sbi_done": 0,
+                    "sbi_total": 0,
+                    "planning_stage": "pbi_only",
+                },
+                data_dir,
+            )
+            self.assertEqual(saved["pbi_issue"], 68)
+            self.assertEqual(saved["sbi_total"], 0)
+            self.assertNotIn("active_sbi", saved)
+            self.assertNotIn("active_sbi_title", saved)
+            self.assertNotIn("active_sbi_status", saved)
+            raw = json.loads((data_dir / "gew-state.json").read_text(encoding="utf-8"))
+            self.assertEqual(raw["workspaces"][str(ws)]["slugs"]["demo"]["action"], "stop")
 
 
 if __name__ == "__main__":
