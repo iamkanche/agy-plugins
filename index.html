@@ -1030,6 +1030,7 @@
 
         const ghFlowCommands = [
             { name: "/kanche-gh-flow:flow-run", desc: "GitHub-first P0-P9 orchestrator (GEW v2) using Parent PBIs, SBI sub-issues, Projects v2, and worktrees.", gated: true, path: "plugins/kanche-gh-flow/skills/flow-run/SKILL.md" },
+            { name: "/kanche-gh-flow:flow-verify", desc: "Secured headless Playwright verification saving scrubbed evidence to gitignored .docs/testing/issue-<num>/.", gated: false, path: "plugins/kanche-gh-flow/skills/flow-verify/SKILL.md" },
             { name: "/kanche-gh-flow:flow-continue", desc: "Resume a GitHub-first P0-P9 flow purely from GitHub Issue, PR, and Project v2 state.", gated: false, path: "plugins/kanche-gh-flow/skills/flow-continue/SKILL.md" },
             { name: "/kanche-gh-flow:issue-plan", desc: "Draft Parent PBI + auto-decomposed SBI sub-issues with dependencies and Project v2 Todo status.", gated: true, path: "plugins/kanche-gh-flow/skills/issue-plan/SKILL.md" },
             { name: "/kanche-gh-flow:issue-start", desc: "Start an SBI (--next supported) with blockedBy guard, @me assign, In Progress, worktree, and env check.", gated: true, path: "plugins/kanche-gh-flow/skills/issue-start/SKILL.md" },
@@ -1494,8 +1495,8 @@
             "kanche": {
                 name: "kanche",
                 displayName: "All Kanche Skills",
-                desc: "Unified Antigravity developer plugin bundle packaging a complete 23-agent software development team, 85 skills, runtime PreToolUse safety hooks (hooks.json), token optimization, Graph Engineering Workflows, GitHub-first flow (kanche-gh-flow), topological DAG planning, and GitHub CLI workflows.",
-                version: "v1.2.0",
+                desc: "Unified Antigravity developer plugin bundle packaging a complete 23-agent software development team, 86 skills, runtime PreToolUse safety hooks (hooks.json), token optimization, Graph Engineering Workflows, GitHub-first flow (kanche-gh-flow), topological DAG planning, and GitHub CLI workflows.",
+                version: "v1.3.0",
                 theme: "blue",
                 inspectorUrl: "plugins/kanche-governance/plugin.json",
                 commands: [...graphCommands, ...gitCommands, ...ghCommands, ...ghFlowCommands, ...designCommands, ...qaCommands, ...plannerCommands, ...devCommands, ...sreCommands, ...scrumCommands, ...tokenCommands]
@@ -1550,8 +1551,8 @@
             "gh-flow": {
                 name: "gh-flow",
                 displayName: "GitHub-First Flow (GEW v2)",
-                desc: "GitHub-first P0-P9 orchestrator with Parent PBIs, SBI sub-issues, Projects v2 auto-status, dependency guards, isolated worktrees, and Parent PBI rollup.",
-                version: "v1.0.0",
+                desc: "GitHub-first P0-P9 orchestrator with Parent PBIs, SBI sub-issues, Projects v2 auto-status, dependency guards, isolated worktrees, secured headless Playwright verification, and Parent PBI rollup.",
+                version: "v1.1.0",
                 theme: "indigo",
                 inspectorUrl: "plugins/kanche-gh-flow/plugin.json",
                 commands: ghFlowCommands

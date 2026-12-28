@@ -23,7 +23,7 @@ description: Draft a Parent PBI issue and auto-decomposed SBI sub-issues (with d
 2. **Draft Parent PBI & SBI Tree:**
    - Delegate to `@analyst` (`/kanche-gew:design-grill`) only when major ambiguities remain.
    - Draft **Parent PBI** (`label: pbi`) with sections: **Goal**, **Description**, **User Stories**, **Acceptance Criteria** (Given/When/Then), **In-Scope**, **Out of Scope / Non-Goals**, **Concerns & Architectural Decisions**, and `<!-- gew:specs:start -->...<!-- gew:specs:end -->`.
-   - Decompose into **SBI Sub-Issues** (`label: sbi,tier-<n>`) ordered across Tiers `0–3`, listing target files, AC, Concerns & Decisions, and `blocked-by` edges.
+   - Decompose into **SBI Sub-Issues** (`label: sbi,t<n>`) ordered across Tiers `0–3` (`t0`–`t3`), listing target files, AC, Concerns & Decisions, and `blocked-by` edges.
 3. **Gate — Human Review (`default_api:ask_question`):**
    - Present the complete Parent PBI title/body + full SBI tree (Tier, title, blocked-by edges, labels, Project v2 board, `Todo` status).
    - Options: `(Recommended) Yes, create PBI and SBIs`, `Revise draft`, `No, abort`. Stop unless approved.

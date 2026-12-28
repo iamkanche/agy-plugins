@@ -16,3 +16,4 @@ __pycache__/
 .docs/development/
 .docs/product/
 .docs/adr/
+.docs/testing/

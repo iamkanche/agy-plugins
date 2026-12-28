@@ -26,6 +26,9 @@ class TestGithubContext(unittest.TestCase):
             self.assertEqual(cfg["source_of_truth"], "github")
             self.assertEqual(cfg["github"]["branch_strategy"], "per-sbi")
             self.assertEqual(cfg["github"]["status_map"]["in_progress"], "In Progress")
+            self.assertEqual(cfg["github"]["testing"]["evidence_dir"], ".docs/testing")
+            self.assertTrue(cfg["github"]["testing"]["headless"])
+            self.assertTrue(cfg["github"]["testing"]["block_remote_mutations"])
 
             (ws / ".docs").mkdir()
             (ws / ".docs" / "settings.json").write_text(
@@ -51,10 +54,10 @@ class TestGithubContext(unittest.TestCase):
 
     def test_pick_next_unblocked_sbi_respects_blocked_by_and_tiers(self) -> None:
         subs = [
-            {"number": 10, "state": "CLOSED", "labels": [{"name": "tier-0"}], "blockedBy": []},
-            {"number": 12, "state": "OPEN", "labels": [{"name": "tier-1"}], "blockedBy": [{"number": 11, "state": "OPEN"}]},
+            {"number": 10, "state": "CLOSED", "labels": [{"name": "t0"}], "blockedBy": []},
+            {"number": 12, "state": "OPEN", "labels": [{"name": "t1"}], "blockedBy": [{"number": 11, "state": "OPEN"}]},
             {"number": 13, "state": "OPEN", "labels": [{"name": "tier-2"}], "blockedBy": []},
-            {"number": 11, "state": "OPEN", "labels": [{"name": "tier-1"}], "blockedBy": [{"number": 10, "state": "CLOSED"}]},
+            {"number": 11, "state": "OPEN", "labels": [{"name": "t1"}], "blockedBy": [{"number": 10, "state": "CLOSED"}]},
         ]
         picked = gc.pick_next_unblocked_sbi(subs)
         self.assertIsNotNone(picked)
