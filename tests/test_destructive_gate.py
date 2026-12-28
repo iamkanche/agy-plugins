@@ -173,9 +173,17 @@ class TestDestructiveGate(unittest.TestCase):
                 "gh pr checks 12",
                 "gh api repos/o/r/issues/1/sub_issues",
                 "gh auth status",
+                "git worktree list",
             ):
                 res = run_cmd(safe_cmd, env)
                 self.assertEqual(res["decision"], "allow", f"Expected allow for: {safe_cmd}")
+
+            for wt_cmd in (
+                "git worktree remove ../wt-issue-42",
+                "git worktree prune",
+            ):
+                res = run_cmd(wt_cmd, env)
+                self.assertEqual(res["decision"], "force_ask", f"Expected force_ask for: {wt_cmd}")
 
 
 if __name__ == "__main__":

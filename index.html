@@ -1028,6 +1028,15 @@
             { name: "/kanche-gh:release-notes", desc: "Generate structured Conventional Changelog release notes from commits since the latest tag.", gated: false, path: "plugins/kanche-gh/skills/release-notes/SKILL.md" }
         ];
 
+        const ghFlowCommands = [
+            { name: "/kanche-gh-flow:flow-run", desc: "GitHub-first P0-P9 orchestrator (GEW v2) using Parent PBIs, SBI sub-issues, Projects v2, and worktrees.", gated: true, path: "plugins/kanche-gh-flow/skills/flow-run/SKILL.md" },
+            { name: "/kanche-gh-flow:flow-continue", desc: "Resume a GitHub-first P0-P9 flow purely from GitHub Issue, PR, and Project v2 state.", gated: false, path: "plugins/kanche-gh-flow/skills/flow-continue/SKILL.md" },
+            { name: "/kanche-gh-flow:issue-plan", desc: "Draft Parent PBI + auto-decomposed SBI sub-issues with dependencies and Project v2 Todo status.", gated: true, path: "plugins/kanche-gh-flow/skills/issue-plan/SKILL.md" },
+            { name: "/kanche-gh-flow:issue-start", desc: "Start an SBI (--next supported) with blockedBy guard, @me assign, In Progress, worktree, and env check.", gated: true, path: "plugins/kanche-gh-flow/skills/issue-start/SKILL.md" },
+            { name: "/kanche-gh-flow:issue-finish", desc: "Post QA summary, open linked PR (Closes/Part of), transition status, clean worktree, and roll up Parent PBI.", gated: true, path: "plugins/kanche-gh-flow/skills/issue-finish/SKILL.md" },
+            { name: "/kanche-gh-flow:board-status", desc: "Show compact digest of a Project v2 board or Parent PBI with SBI progress, blockers, and PRs. Read-only.", gated: false, path: "plugins/kanche-gh-flow/skills/board-status/SKILL.md" }
+        ];
+
         const graphCommands = [
             { name: "/kanche-gew:graph-run", desc: "Drive a feature work item through the 10-phase Graph Engineering Workflow (P0 to P9).", gated: false, path: "plugins/kanche-gew/skills/graph-run/SKILL.md", theme: "amber" },
             { name: "/kanche-gew:graph-continue", desc: "Resume the Graph Engineering Workflow at the phase inferred from on-disk graph state.", gated: false, path: "plugins/kanche-gew/skills/graph-continue/SKILL.md", theme: "amber" },
@@ -1090,6 +1099,7 @@
 
         gitCommands.forEach(c => { c.theme = "cyan"; });
         ghCommands.forEach(c => { c.theme = "purple"; });
+        ghFlowCommands.forEach(c => { c.theme = "indigo"; });
                 designCommands.forEach(c => c.theme = "pink");
         qaCommands.forEach(c => c.theme = "emerald");
         plannerCommands.forEach(c => c.theme = "indigo");
@@ -1484,11 +1494,11 @@
             "kanche": {
                 name: "kanche",
                 displayName: "All Kanche Skills",
-                desc: "Unified Antigravity developer plugin bundle packaging a complete 23-agent software development team, 79 skills, runtime PreToolUse safety hooks (hooks.json), token optimization, Graph Engineering Workflows, topological DAG planning, and GitHub CLI PR, Issue/Sub-Issue, and Projects v2 workflows.",
-                version: "v1.0.0",
+                desc: "Unified Antigravity developer plugin bundle packaging a complete 23-agent software development team, 85 skills, runtime PreToolUse safety hooks (hooks.json), token optimization, Graph Engineering Workflows, GitHub-first flow (kanche-gh-flow), topological DAG planning, and GitHub CLI workflows.",
+                version: "v1.2.0",
                 theme: "blue",
                 inspectorUrl: "plugins/kanche-governance/plugin.json",
-                commands: [...graphCommands, ...gitCommands, ...ghCommands, ...designCommands, ...qaCommands, ...plannerCommands, ...devCommands, ...sreCommands, ...scrumCommands, ...tokenCommands]
+                commands: [...graphCommands, ...gitCommands, ...ghCommands, ...ghFlowCommands, ...designCommands, ...qaCommands, ...plannerCommands, ...devCommands, ...sreCommands, ...scrumCommands, ...tokenCommands]
             },
             "graph-flow": {
                 name: "graph-flow",
@@ -1536,6 +1546,15 @@
                 theme: "purple",
                 inspectorUrl: "plugins/kanche-gh/skills/pr-create/SKILL.md",
                 commands: ghCommands
+            },
+            "gh-flow": {
+                name: "gh-flow",
+                displayName: "GitHub-First Flow (GEW v2)",
+                desc: "GitHub-first P0-P9 orchestrator with Parent PBIs, SBI sub-issues, Projects v2 auto-status, dependency guards, isolated worktrees, and Parent PBI rollup.",
+                version: "v1.0.0",
+                theme: "indigo",
+                inspectorUrl: "plugins/kanche-gh-flow/plugin.json",
+                commands: ghFlowCommands
             },
             "design": {
                 name: "design",

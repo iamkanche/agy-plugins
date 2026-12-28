@@ -1,0 +1,18 @@
+{
+  "name": "kanche-gh-flow",
+  "displayName": "Kanche GitHub-First Flow (GEW v2)",
+  "version": "1.0.0",
+  "description": "GitHub-first Graph Engineering Workflow (GEW v2): Parent PBI & Sub-Issue SBI planning, Projects v2 status automation, git worktree task isolation, dependency guards, and PR rollup (6 skills).",
+  "logo": "assets/logo.svg",
+  "homepage": "https://iamkanche.github.io/agy-plugins/",
+  "repository": "https://github.com/iamkanche/agy-plugins",
+  "author": {
+    "name": "iamkanche",
+    "url": "https://github.com/iamkanche"
+  },
+  "suggestedPrompts": [
+    "Draft a Parent PBI and SBI sub-issues on GitHub with /kanche-gh-flow:issue-plan",
+    "Start the next unblocked SBI in a worktree with /kanche-gh-flow:issue-start --next",
+    "Run a GitHub-first P0-P9 feature flow with /kanche-gh-flow:flow-run"
+  ]
+}

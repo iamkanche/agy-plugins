@@ -1,0 +1,78 @@
+name: "PBI (Parent Issue)"
+description: "Create a Parent Product Backlog Item (PBI) for GitHub-first orchestration (/kanche-gh-flow)."
+title: "[PBI]: "
+labels: ["pbi"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use this template for Parent PBI issues orchestrated by `/kanche-gh-flow:flow-run` and `/kanche-gh-flow:issue-plan`.
+        Decompose implementation tasks into linked **SBI sub-issues**.
+  - type: textarea
+    id: goal
+    attributes:
+      label: Goal
+      description: Clear problem statement and desired outcome.
+      placeholder: What problem does this solve and why now?
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: Description
+      description: Background, context, and links to relevant modules or docs.
+    validations:
+      required: true
+  - type: textarea
+    id: user_stories
+    attributes:
+      label: User Stories
+      placeholder: "- As a <role>, I want <capability>, so that <benefit>."
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance_criteria
+    attributes:
+      label: Acceptance Criteria
+      description: Testable Given/When/Then criteria.
+      placeholder: "- [ ] Given ..., When ..., Then ..."
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: In-Scope
+      placeholder: "- ..."
+    validations:
+      required: true
+  - type: textarea
+    id: out_of_scope
+    attributes:
+      label: Out of Scope / Non-Goals
+      placeholder: "- ..."
+  - type: textarea
+    id: concerns_decisions
+    attributes:
+      label: Concerns & Architectural Decisions
+      description: Key trade-offs, open questions, risks, or ADR references.
+  - type: dropdown
+    id: priority
+    attributes:
+      label: Priority
+      options:
+        - P0
+        - P1
+        - P2
+    validations:
+      required: true
+  - type: dropdown
+    id: points
+    attributes:
+      label: Story Points
+      options:
+        - "1"
+        - "2"
+        - "3"
+        - "5"
+        - "8"
+        - "13"

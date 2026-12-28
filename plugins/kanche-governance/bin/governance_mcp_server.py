@@ -634,6 +634,163 @@ def _read_audit_tail(data_dir: Path, limit: int = 50) -> tuple[list[dict[str, An
     return list(reversed(events)), total_count
 
 
+def _scan_github_context(
+    ws_root: Path,
+    data_dir: Path,
+    *,
+    refresh_github: bool = False,
+) -> dict[str, Any]:
+    """Read GitHub-first settings and cached PBI/SBI progress from gew-state.json (optional live refresh)."""
+    source_of_truth = "local"
+    project_owner = "@me"
+    project_number: int | None = None
+    branch_strategy = "per-sbi"
+
+    settings_file = ws_root / ".docs" / "settings.json"
+    if settings_file.is_file():
+        try:
+            raw = json.loads(settings_file.read_text(encoding="utf-8"))
+            if isinstance(raw, dict):
+                sot = raw.get("source_of_truth")
+                if sot in {"github", "hybrid", "local"}:
+                    source_of_truth = sot
+                gh_cfg = raw.get("github")
+                if isinstance(gh_cfg, dict):
+                    if isinstance(gh_cfg.get("project_owner"), str) and gh_cfg["project_owner"]:
+                        project_owner = gh_cfg["project_owner"]
+                    if isinstance(gh_cfg.get("project_number"), int):
+                        project_number = gh_cfg["project_number"]
+                    if gh_cfg.get("branch_strategy") in {"per-sbi", "epic-branch"}:
+                        branch_strategy = gh_cfg["branch_strategy"]
+        except Exception:
+            pass
+
+    store = _read_gew_state(data_dir)
+    ws_obj = store.get("workspaces", {}).get(str(ws_root), {})
+    cached = ws_obj.get("github") if isinstance(ws_obj, dict) and isinstance(ws_obj.get("github"), dict) else {}
+
+    ctx: dict[str, Any] = {
+        "source_of_truth": source_of_truth,
+        "project_owner": project_owner,
+        "project_number": project_number,
+        "branch_strategy": branch_strategy,
+        "pbi_issue": cached.get("pbi_issue"),
+        "pbi_title": cached.get("pbi_title"),
+        "pbi_url": cached.get("pbi_url"),
+        "project_status": cached.get("project_status"),
+        "sbi_done": int(cached.get("sbi_done") or 0),
+        "sbi_total": int(cached.get("sbi_total") or 0),
+        "active_sbi": cached.get("active_sbi"),
+        "active_sbi_title": cached.get("active_sbi_title"),
+        "active_sbi_status": cached.get("active_sbi_status"),
+        "updated_at": cached.get("updated_at"),
+        "refreshed": False,
+        "refresh_error": None,
+    }
+
+    pbi_issue = ctx.get("pbi_issue")
+    if refresh_github and pbi_issue:
+        try:
+            proc = subprocess.run(
+                [
+                    "gh",
+                    "issue",
+                    "view",
+                    str(pbi_issue),
+                    "--json",
+                    "number,title,state,url,subIssuesSummary",
+                ],
+                cwd=str(ws_root),
+                capture_output=True,
+                text=True,
+                timeout=2.5,
+                check=False,
+            )
+            if proc.returncode == 0 and proc.stdout.strip():
+                info = json.loads(proc.stdout)
+                if isinstance(info, dict):
+                    summary = info.get("subIssuesSummary") or {}
+                    ctx["pbi_title"] = info.get("title") or ctx["pbi_title"]
+                    ctx["pbi_url"] = info.get("url") or ctx["pbi_url"]
+                    if isinstance(summary, dict):
+                        ctx["sbi_done"] = int(summary.get("completed") or 0)
+                        ctx["sbi_total"] = int(summary.get("total") or 0)
+                    ctx["updated_at"] = _utc_now()
+                    ctx["refreshed"] = True
+                    # Persist refreshed values back to gew-state.json
+                    save_fields = {
+                        k: ctx[k]
+                        for k in (
+                            "pbi_issue",
+                            "pbi_title",
+                            "pbi_url",
+                            "project_status",
+                            "sbi_done",
+                            "sbi_total",
+                            "active_sbi",
+                            "active_sbi_title",
+                            "active_sbi_status",
+                            "updated_at",
+                        )
+                    }
+                    ws_entry = store.setdefault("workspaces", {}).setdefault(
+                        str(ws_root), {"slugs": {}, "default": None}
+                    )
+                    if isinstance(ws_entry, dict):
+                        ws_entry["github"] = save_fields
+                        _write_gew_state_atomic(data_dir, store)
+            else:
+                ctx["refresh_error"] = (proc.stderr.strip() or f"gh exited {proc.returncode}")[:200]
+        except Exception as exc:
+            ctx["refresh_error"] = str(exc)[:200]
+
+    return ctx
+
+
+def handle_set_github_context(
+    args: dict[str, Any],
+    data_dir: Path,
+    plugin_root: Path | None = None,
+) -> tuple[dict[str, Any], bool]:
+    raw_ws = args.get("workspace_path")
+    if raw_ws:
+        norm_ws = _normalize_ws(raw_ws)
+    elif plugin_root is not None:
+        ws_root, _ = _discover_workspaces(plugin_root, data_dir, None)
+        norm_ws = str(ws_root)
+    else:
+        norm_ws = _normalize_ws(None)
+
+    allowed_keys = {
+        "pbi_issue",
+        "pbi_title",
+        "pbi_url",
+        "project_status",
+        "sbi_done",
+        "sbi_total",
+        "active_sbi",
+        "active_sbi_title",
+        "active_sbi_status",
+    }
+    updates = {k: args[k] for k in allowed_keys if k in args}
+    if not updates:
+        return {"ok": False, "error": "Provide at least one GitHub context field."}, True
+
+    store = _read_gew_state(data_dir)
+    workspaces = store.setdefault("workspaces", {})
+    ws_obj = workspaces.get(norm_ws)
+    if not isinstance(ws_obj, dict):
+        ws_obj = {"slugs": {}, "default": None}
+        workspaces[norm_ws] = ws_obj
+    existing = ws_obj.get("github") if isinstance(ws_obj.get("github"), dict) else {}
+    merged = dict(existing)
+    merged.update(updates)
+    merged["updated_at"] = _utc_now()
+    ws_obj["github"] = merged
+    _write_gew_state_atomic(data_dir, store)
+    return {"ok": True, "workspace_path": norm_ws, "github": merged}, False
+
+
 def build_telemetry(
     workspace_path: str | None,
     plugin_root: Path,
@@ -641,6 +798,7 @@ def build_telemetry(
     *,
     slug: str | None = None,
     remember: bool = False,
+    refresh_github: bool = False,
 ) -> dict[str, Any]:
     ws_root, discovered = _discover_workspaces(plugin_root, data_dir, workspace_path)
     norm_ws = str(ws_root)
@@ -659,6 +817,7 @@ def build_telemetry(
         "workspace_path": norm_ws,
         "discovered_workspaces": discovered,
         "gew": _scan_gew_workspace(ws_root, data_dir, requested_slug=slug),
+        "github": _scan_github_context(ws_root, data_dir, refresh_github=refresh_github),
         "token_audit": _scan_token_audit(ws_root, plugin_root),
         "audit_events": events,
         "audit_total_count": total_count,
@@ -773,6 +932,7 @@ class GovernanceMcpServer:
                 "workspace_path": {"type": "string", "description": "Workspace root directory."},
                 "slug": {"type": "string", "description": "Optional GEW feature slug to inspect."},
                 "remember": {"type": "boolean", "description": "Persist workspace_path as last_workspace."},
+                "refresh_github": {"type": "boolean", "description": "Run a live gh issue view refresh when pbi_issue is set."},
             },
             "additionalProperties": False,
         }
@@ -816,6 +976,28 @@ class GovernanceMcpServer:
                 },
                 "_meta": {"ui": {"resourceUri": APP_URI, "visibility": ["app"]}},
             },
+            {
+                "name": "set_github_context",
+                "title": "Set GitHub Flow Context",
+                "description": "Persist active GitHub PBI, SBI progress, and Project v2 status in gew-state.json.",
+                "inputSchema": {
+                    "type": "object",
+                    "properties": {
+                        "workspace_path": {"type": "string"},
+                        "pbi_issue": {"type": "integer"},
+                        "pbi_title": {"type": "string"},
+                        "pbi_url": {"type": "string"},
+                        "project_status": {"type": "string"},
+                        "sbi_done": {"type": "integer"},
+                        "sbi_total": {"type": "integer"},
+                        "active_sbi": {"type": "integer"},
+                        "active_sbi_title": {"type": "string"},
+                        "active_sbi_status": {"type": "string"},
+                    },
+                    "additionalProperties": False,
+                },
+                "_meta": {"ui": {"resourceUri": APP_URI, "visibility": ["model", "app"]}},
+            },
         ]
 
     def handle_request(self, req: dict[str, Any]) -> dict[str, Any] | None:
@@ -833,7 +1015,7 @@ class GovernanceMcpServer:
                 "result": {
                     "protocolVersion": "2024-11-05",
                     "capabilities": {"tools": {}, "resources": {}},
-                    "serverInfo": {"name": "kanche-governance-control-plane", "version": "1.0.0"},
+                    "serverInfo": {"name": "kanche-governance-control-plane", "version": "1.1.0"},
                 },
             }
 
@@ -901,6 +1083,7 @@ class GovernanceMcpServer:
                     self.data_dir,
                     slug=args.get("slug"),
                     remember=bool(args.get("remember")),
+                    refresh_github=bool(args.get("refresh_github")),
                 )
                 gew = telemetry["gew"]
                 ta = telemetry["token_audit"]
@@ -924,6 +1107,19 @@ class GovernanceMcpServer:
             if name == "set_phase_control":
                 out, is_err = handle_set_phase_control(args, self.data_dir, self.plugin_root)
                 msg = out.get("error") if is_err else f"Set {out['state']['phase']} -> {out['state']['action']}"
+                return {
+                    "jsonrpc": "2.0",
+                    "id": req_id,
+                    "result": {
+                        "content": [{"type": "text", "text": str(msg)}],
+                        "structuredContent": out,
+                        "isError": is_err,
+                    },
+                }
+
+            if name == "set_github_context":
+                out, is_err = handle_set_github_context(args, self.data_dir, self.plugin_root)
+                msg = out.get("error") if is_err else f"Updated GitHub context: pbi={out['github'].get('pbi_issue')}"
                 return {
                     "jsonrpc": "2.0",
                     "id": req_id,

@@ -54,7 +54,7 @@ class TestMcpControlPlane(unittest.TestCase):
             self.assertIn("Kanche Enterprise Control Plane", by_id[4]["result"]["contents"][0]["text"])
             self.assertEqual(by_id[5]["error"]["code"], -32602)
             tool_names = [t["name"] for t in by_id[6]["result"]["tools"]]
-            self.assertEqual(tool_names, ["open_control_plane", "refresh_telemetry", "set_phase_control"])
+            self.assertEqual(tool_names, ["open_control_plane", "refresh_telemetry", "set_phase_control", "set_github_context"])
 
     def test_telemetry_empty_and_populated_and_phase_control(self) -> None:
         with tempfile.TemporaryDirectory() as tmp_data, tempfile.TemporaryDirectory() as tmp_ws1, tempfile.TemporaryDirectory() as tmp_ws2:
@@ -99,6 +99,8 @@ class TestMcpControlPlane(unittest.TestCase):
             self.assertEqual(sc["gew"]["slug"], "demo-feat")
             self.assertEqual(sc["gew"]["tasks_done"], 2)
             self.assertEqual(sc["gew"]["tasks_total"], 3)
+            self.assertIn("github", sc)
+            self.assertEqual(sc["github"]["source_of_truth"], "local")
             self.assertEqual(len(sc["audit_events"]), 50)
             self.assertEqual(sc["audit_total_count"], 60)
             self.assertEqual(sc["audit_events"][0]["reason"], "ev-59")
@@ -269,6 +271,56 @@ class TestMcpControlPlane(unittest.TestCase):
             # Non-existent workspace_path passed to set_phase_control must not clobber last_workspace
             sc_default = resps[3]["result"]["structuredContent"]
             self.assertEqual(sc_default["workspace_path"], str(ws))
+
+
+    def test_set_github_context_and_offline_refresh(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp_data, tempfile.TemporaryDirectory() as tmp_ws:
+            data_dir = Path(tmp_data)
+            ws = Path(tmp_ws).resolve()
+            (ws / ".docs").mkdir()
+            (ws / ".docs" / "settings.json").write_text(
+                json.dumps({"source_of_truth": "github", "github": {"project_number": 3, "project_owner": "@me"}}),
+                encoding="utf-8",
+            )
+            resps = call_mcp_session(
+                [
+                    {
+                        "jsonrpc": "2.0",
+                        "id": 1,
+                        "method": "tools/call",
+                        "params": {
+                            "name": "set_github_context",
+                            "arguments": {
+                                "workspace_path": str(ws),
+                                "pbi_issue": 999999,
+                                "pbi_title": "Test PBI",
+                                "project_status": "In Progress",
+                                "sbi_done": 2,
+                                "sbi_total": 5,
+                                "active_sbi": 100,
+                            },
+                        },
+                    },
+                    {
+                        "jsonrpc": "2.0",
+                        "id": 2,
+                        "method": "tools/call",
+                        "params": {
+                            "name": "refresh_telemetry",
+                            "arguments": {"workspace_path": str(ws), "refresh_github": True},
+                        },
+                    },
+                ],
+                data_dir,
+            )
+            self.assertFalse(resps[0]["result"]["isError"])
+            gh = resps[1]["result"]["structuredContent"]["github"]
+            self.assertEqual(gh["source_of_truth"], "github")
+            self.assertEqual(gh["project_number"], 3)
+            self.assertEqual(gh["pbi_issue"], 999999)
+            self.assertEqual(gh["sbi_done"], 2)
+            self.assertEqual(gh["sbi_total"], 5)
+            self.assertEqual(gh["active_sbi"], 100)
 
 
 if __name__ == "__main__":

@@ -892,6 +892,10 @@ def evaluate_command(cmd: str, cwd: str) -> tuple[str, str | None]:
                     short_flags, long_flags, _ = parse_git_subargs(args, tag_val_opts)
                     if "--delete" in long_flags or "d" in short_flags:
                         ask_reasons.append("git tag deletion requires explicit human confirmation.")
+                elif sub == "worktree":
+                    _, _, pos_args = parse_git_subargs(args)
+                    if pos_args and pos_args[0] in {"remove", "prune"}:
+                        ask_reasons.append("git worktree remove/prune deletes worktree directories/metadata and requires explicit human confirmation.")
 
             # GitHub CLI rules
             elif prog == "gh":

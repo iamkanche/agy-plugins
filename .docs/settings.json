@@ -1,6 +1,27 @@
 {
   "mode": "auto",
   "max_loops": 3,
+  "source_of_truth": "github",
+  "github": {
+    "repo": "auto",
+    "project_owner": "@me",
+    "project_number": 1,
+    "status_field": "Status",
+    "status_map": {
+      "todo": "Todo",
+      "in_progress": "In Progress",
+      "in_review": "In Review",
+      "done": "Done"
+    },
+    "branch_strategy": "per-sbi",
+    "worktree_root": "../.worktrees",
+    "auto_assign": true,
+    "env_check": {
+      "command": "",
+      "ports": [],
+      "docker_compose": false
+    }
+  },
   "pr_polling": {
     "interval_seconds": 60,
     "max_attempts": 3

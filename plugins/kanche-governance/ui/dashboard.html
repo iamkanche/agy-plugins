@@ -215,6 +215,7 @@
     </div>
     <div class="row">
       <span class="pill" id="git-branch-pill">no git</span>
+      <button class="btn" id="btn-sync-gh" type="button">Sync GitHub</button>
       <button class="btn" id="btn-refresh" type="button">Refresh</button>
     </div>
   </header>
@@ -245,6 +246,12 @@
     <div class="card">
       <div class="lbl">Audit Events</div>
       <div class="val" id="kpi-audit">0</div>
+    </div>
+    <div class="card">
+      <div class="lbl">GitHub Flow (PBI / SBIs)</div>
+      <div class="val" id="kpi-gh-pbi">none</div>
+      <div class="phase-detail" id="kpi-gh-sbi">source: local</div>
+      <div class="bar-wrap"><div class="bar-fill" id="gh-sbi-bar"></div></div>
     </div>
   </section>
 
@@ -330,11 +337,12 @@
         return res;
       }
 
-      async function reloadWorkspace(wsPath, slug, remember) {
+      async function reloadWorkspace(wsPath, slug, remember, refreshGithub) {
         const args = {};
         if (wsPath) args.workspace_path = wsPath;
         if (slug) args.slug = slug;
         if (remember) args.remember = true;
+        if (refreshGithub) args.refresh_github = true;
         const res = await callTool("refresh_telemetry", args);
         if (res && res.structuredContent) renderTelemetry(res.structuredContent);
       }
@@ -499,6 +507,24 @@
         const events = Array.isArray(data.audit_events) ? data.audit_events : [];
         const totalAudit = typeof data.audit_total_count === "number" ? data.audit_total_count : events.length;
         document.getElementById("kpi-audit").textContent = totalAudit > events.length ? `${events.length} / ${totalAudit}` : String(totalAudit);
+
+        const gh = data.github || {};
+        const ghPbiEl = document.getElementById("kpi-gh-pbi");
+        const ghSbiEl = document.getElementById("kpi-gh-sbi");
+        const ghBar = document.getElementById("gh-sbi-bar");
+        const sDone = gh.sbi_done || 0;
+        const sTotal = gh.sbi_total || 0;
+        const sPct = sTotal > 0 ? Math.round((sDone / sTotal) * 100) : 0;
+        if (gh.pbi_issue) {
+          ghPbiEl.textContent = `#${gh.pbi_issue}${gh.project_status ? ` · ${gh.project_status}` : ""}`;
+          const activePart = gh.active_sbi ? ` · active #${gh.active_sbi}` : "";
+          ghSbiEl.textContent = `${sDone} / ${sTotal} SBIs${activePart}`;
+        } else {
+          ghPbiEl.textContent = "none";
+          ghSbiEl.textContent = `source: ${gh.source_of_truth || "local"}`;
+        }
+        ghBar.style.width = `${Math.min(100, sPct)}%`;
+        ghBar.className = sTotal > 0 && sDone === sTotal ? "bar-fill" : "bar-fill";
 
         const gewPanel = document.getElementById("panel-gew");
         gewPanel.innerHTML = "";
@@ -731,6 +757,16 @@
           document.getElementById(`panel-${btn.dataset.tab}`).classList.add("active");
           reportSize();
         });
+      });
+
+      document.getElementById("btn-sync-gh").addEventListener("click", async () => {
+        try {
+          const ws = currentTelemetry && currentTelemetry.workspace_path;
+          const sl = currentTelemetry && currentTelemetry.gew && currentTelemetry.gew.slug;
+          await reloadWorkspace(ws, sl, false, true);
+        } catch (e) {
+          showError(String(e.message || e));
+        }
       });
 
       document.getElementById("btn-refresh").addEventListener("click", async () => {
