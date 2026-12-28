@@ -13,7 +13,7 @@
 - Subagents: `plugins/kanche-*/agents/*.md` (`subagent: true`, `mainAgent: false`, valid native tool grants).
 - Rules: consolidated always-on `plugins/kanche-governance/rules/AGENTS.md` plus frontmatter-triggered `model_decision` rules.
 - Skills: flattened single-level `plugins/kanche-*/skills/<skill>/SKILL.md` with YAML `name` and `description` (no `model:` key).
-- Workflow Config & Memory: `.docs/settings.json` and `.docs/product/memory.md`.
+- Workflow Config: `.docs/settings.json`.
 
 ## Build/Test/Lint/Run Commands
 ```bash
