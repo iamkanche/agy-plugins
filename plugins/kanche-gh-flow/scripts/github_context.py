@@ -29,7 +29,7 @@ DEFAULT_SETTINGS: dict[str, Any] = {
             "done": "Done",
         },
         "branch_strategy": "per-sbi",
-        "worktree_root": "../.worktrees",
+        "worktree_root": ".docs/worktrees",
         "auto_assign": True,
         "env_check": {
             "command": "",
