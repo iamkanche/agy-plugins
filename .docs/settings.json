@@ -28,7 +28,6 @@
   },
   "auto_merge": false,
   "preserve_files": [
-    "memory.md",
     "settings.json"
   ]
 }

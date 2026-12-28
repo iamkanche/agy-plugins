@@ -13,7 +13,7 @@
 - `index.html`: Root showcase catalog synced with plugin manifests, agents, and skills.
 - `README.md`, `CHANGELOG.md`, `SECURITY.md`: Registry docs and release history.
 - `.agents/`: Local discovery configs (`plugins.json`, `plugins/marketplace.json`).
-- `.docs/`: Guidelines (`guidelines/`), backlog (`backlog/`), product memory & domain specs (`product/`), and active feature dev docs (`development/{slug}/`).
+- `.docs/`: Minimal GitHub-first config & steering guidelines (`settings.json`, `guidelines/`). PBIs, SBIs, specs, designs, ADRs, and tasks live in GitHub Issues & Project `#2`.
 
 ## Naming Conventions
 - **Plugin Names:** `kanche-<domain>` (`plugins/kanche-<domain>/plugin.json`).

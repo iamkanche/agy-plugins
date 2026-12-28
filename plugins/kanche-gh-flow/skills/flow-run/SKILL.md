@@ -26,9 +26,10 @@ Before entering each phase `P0`..`P9`, inspect `${PLUGIN_DATA}/gew-state.json` f
 4. **P3 SBI Sub-Issue DAG:** Ensure all `Tier 0–3` SBI sub-issues exist with `--parent #<pbi>` and `--blocked-by` edges (via `/kanche-gh:issue-sub` / `/kanche-gh-flow:issue-plan`) and are on Project v2 (`Todo`).
 5. **P4–P5 Per-SBI Build & QA Loop (≤3x):** Start target or next unblocked SBI via `/kanche-gh-flow:issue-start` (dependency guard, assign `@me`, `In Progress`, worktree, env check). Implement via `/kanche-dev-qa:code-implement` → `/kanche-dev-qa:code-simplify` ↔ `/kanche-dev-qa:code-review` & `/kanche-dev-qa:qa-review`. Run `/kanche-governance:security-scan` + `/kanche-dev-qa:qa-validate` (≤3x `/kanche-dev-qa:debug-rca`).
 6. **P6 Deploy & PR Loop (≤3x):** Run `/kanche-gh-flow:issue-finish` (gated `<!-- gew:qa -->` comment, push, PR with `Closes #<sbi>` / `Part of #<pbi>`, Project `In Review`, `/kanche-gh:ci`, `/kanche-gh:pr-review` ↔ `/kanche-gh:pr-respond`).
-7. **P7–P9 Merge, Worktree Cleanup & Parent Rollup:** Gated `/kanche-gh:pr-merge` → SBI `Done` → gated worktree removal → Parent PBI `subIssuesSummary` rollup & close when all SBIs close. Optional `/kanche-gew:graph-sync` to update `.docs/product/memory.md`.
+7. **P7–P9 Merge, Worktree Cleanup & Parent Rollup:** Gated `/kanche-gh:pr-merge` → SBI `Done` → gated worktree removal → Parent PBI `subIssuesSummary` rollup & close when all SBIs close. Optional `/kanche-gew:graph-sync` when running in hybrid mode.
 
 ## Rules
 
 - Every GitHub mutation, commit, push, PR create/merge, and worktree removal remains human-gated via `default_api:ask_question`.
+- Local `.docs/{development,backlog,product,adr}/` folders may be used as gitignored scratch files (e.g. for `gh --body-file`), while GitHub Issues & Projects v2 remain the authoritative source of truth.
 - Follow `rules/gh-flow-rules.md`, `rules/destructive-safety.md`, and `rules/loop-engineering.md`.

@@ -31,7 +31,7 @@ description: Start a GitHub Issue/SBI (or --next unblocked sub-issue) with depen
    - Create linked branch/worktree via `/kanche-gh:issue-develop` (`--worktree "<worktree_root>/issue-<num>"` or `--checkout`). Refuse protected names `main`/`master`/`develop`.
 6. **Local Environment Health Check (Read-Only):**
    - Unless `--skip-env-check`, run `github_context.py check-env --workspace .`. Report listening ports, command exit status, or `docker compose ps` output (never start services autonomously).
-   - For future multi-container isolation per worktree, reference `.docs/product/gh-cli/ADR-004-per-task-container-isolation.md`.
+   - For future multi-container isolation per worktree, use `COMPOSE_PROJECT_NAME=issue-<num>` with isolated ports/volumes (tracked in GitHub Issues).
 7. **Update Control Plane State:**
    - Call `github_context.py save-context` with `active_sbi`, `active_sbi_title`, `active_sbi_status: "In Progress"`, and `project_status: "In Progress"`.
 8. **Report:** Output branch/worktree path, env health status, blockers cleared, and next step (`/kanche-gh-flow:flow-run #<num>`).

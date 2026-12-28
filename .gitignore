@@ -10,3 +10,9 @@ tmp/
 *.tmp
 __pycache__/
 *.pyc
+
+# Local GEW draft/scratch cache (GitHub Issues & Projects v2 are source of truth)
+.docs/backlog/
+.docs/development/
+.docs/product/
+.docs/adr/
