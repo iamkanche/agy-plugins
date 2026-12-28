@@ -27,6 +27,7 @@ class TestGithubContext(unittest.TestCase):
             cfg = gc.load_github_settings(ws)
             self.assertEqual(cfg["source_of_truth"], "github")
             self.assertEqual(cfg["github"]["branch_strategy"], "per-sbi")
+            self.assertEqual(cfg["github"]["worktree_root"], ".docs/worktrees")
             self.assertEqual(cfg["github"]["status_map"]["in_progress"], "In Progress")
             self.assertEqual(cfg["github"]["testing"]["evidence_dir"], ".docs/testing")
             self.assertTrue(cfg["github"]["testing"]["headless"])

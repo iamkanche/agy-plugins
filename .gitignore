@@ -17,3 +17,4 @@ __pycache__/
 .docs/product/
 .docs/adr/
 .docs/testing/
+.docs/worktrees/

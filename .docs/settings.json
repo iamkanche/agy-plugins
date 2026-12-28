@@ -14,7 +14,7 @@
       "done": "Done"
     },
     "branch_strategy": "per-sbi",
-    "worktree_root": "../.worktrees",
+    "worktree_root": ".docs/worktrees",
     "auto_assign": true,
     "env_check": {
       "command": "",
