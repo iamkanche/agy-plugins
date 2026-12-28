@@ -4,8 +4,8 @@
   "source_of_truth": "github",
   "github": {
     "repo": "auto",
-    "project_owner": "@me",
-    "project_number": 1,
+    "project_owner": "iamkanche",
+    "project_number": 2,
     "status_field": "Status",
     "status_map": {
       "todo": "Todo",
