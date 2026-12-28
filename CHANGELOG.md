@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.4.1 — `.docs/worktrees` Isolation & `flow-run` Skill-Reuse Loop (`kanche-gh-flow` `v1.2.1`)
+
+### Changed
+- **Worktree Root (`.docs/worktrees`):** Moved `worktree_root` default from `../.worktrees` to gitignored `.docs/worktrees` in `.docs/settings.json`, `.gitignore`, and `plugins/kanche-gh-flow/scripts/github_context.py`.
+- **`issue-start` & `flow-run` Loop:** Paired `--checkout --worktree "<worktree_root>/issue-<num>"` in `issue-start/SKILL.md` and made `flow-run/SKILL.md` explicitly reuse `issue-plan` → `[ASK] issue-start` → build/`flow-verify` → `[ASK] issue-finish` → `board-status` → `[ASK]` continue to next unblocked SBI.
+
 ## v1.4.0 — Two-Stage Multi-Member PBI & SBI Planning (`kanche-gh-flow` `v1.2.0`)
 
 ### Added

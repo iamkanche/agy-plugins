@@ -28,7 +28,7 @@ description: Start a GitHub Issue/SBI (or --next unblocked sub-issue) with depen
 5. **Execute Setup:**
    - Self-assign (if `auto_assign`): `gh issue edit <num> [-R "$OWNER_REPO"] --add-assignee "@me"` (per `/kanche-gh:issue-edit`).
    - Move Project v2 `Status` → `status_map.in_progress` via `gh project item-edit` (per `/kanche-gh:project-item`). If `parent` is still `Todo`, promote the Parent PBI too.
-   - Create linked branch/worktree via `/kanche-gh:issue-develop` (`--worktree "<worktree_root>/issue-<num>"` or `--checkout`). Refuse protected names `main`/`master`/`develop`.
+   - Create linked branch/worktree via `/kanche-gh:issue-develop` (`--checkout --worktree "<worktree_root>/issue-<num>"` by default for `per-sbi`, or `--checkout` when `--branch` is set). Refuse protected names `main`/`master`/`develop`.
 6. **Local Environment Health Check (Read-Only):**
    - Unless `--skip-env-check`, run `github_context.py check-env --workspace .`. Report listening ports, command exit status, or `docker compose ps` output (never start services autonomously).
    - For future multi-container isolation per worktree, use `COMPOSE_PROJECT_NAME=issue-<num>` with isolated ports/volumes (tracked in GitHub Issues).
