@@ -1,5 +1,13 @@
 # Changelog
 
+## v1.4.0 — Two-Stage Multi-Member PBI & SBI Planning (`kanche-gh-flow` `v1.2.0`)
+
+### Added
+- **Two-Stage Multi-Member Handoff (`--pbi-only` & `--parent=#<num>`):** Mutually exclusive flags in `/kanche-gh-flow:issue-plan` and `/kanche-gh-flow:flow-run` allow Stage 1 Parent PBI creation (`sbi_total: 0`, Project v2 `Todo`) and Stage 2 deduplicated SBI attachment under an existing PBI.
+- **`/kanche-gh-flow:flow-continue --from=<phase>`:** Routes `subIssuesSummary.total == 0` PBIs explicitly to `/kanche-gh-flow:issue-plan --parent=#<pbi>`.
+- **`github_context.py dedupe-sbis`:** Pure-stdlib `_normalize_sbi_title()` and `filter_new_sbi_drafts()` supporting list and GraphQL `subIssues.nodes` shapes plus same-batch duplicate detection, and clearing stale `active_sbi*` fields on `pbi_issue` switches in `save-context`.
+- **Tests:** Extended `tests/test_github_context.py` with deduplication, CLI `dedupe-sbis`, and stale `active_sbi*` reset tests.
+
 ## v1.3.0 — Secured Headless Playwright Verification (`kanche-gh-flow` `v1.1.0`)
 
 ### Added

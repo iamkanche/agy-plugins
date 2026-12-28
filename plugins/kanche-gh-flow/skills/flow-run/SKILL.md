@@ -9,7 +9,9 @@ description: GitHub-first P0-P9 orchestrator (GEW v2) using Parent PBIs, SBI sub
 
 ## Inputs
 
-- `<#num | "brief">` (positional, required) — existing GitHub Issue number (`#42`) or new feature brief.
+- `<#num | "brief">` (positional, required unless `--parent=<#num>` is set) — existing GitHub Issue number (`#42`) or new feature brief.
+- `--pbi-only` — Stage 1: run `/kanche-gh-flow:issue-plan "<brief>" --pbi-only` (and optional P1/P2 if `--until=P1` or `--until=P2`), stop cleanly before P3, and output the Stage 2 handoff command. Mutually exclusive with `--parent`.
+- `--parent=<#num>` — Stage 2: skip Parent PBI creation, inspect `#<num>`, and attach deduplicated SBIs at P3 via `/kanche-gh-flow:issue-plan --parent=#<num>` before continuing P4–P9. Mutually exclusive with `--pbi-only`.
 - `--source=github|hybrid|local` — overrides `.docs/settings.json` `source_of_truth` (default `"github"`).
 - `--epic-branch` — use one shared feature branch/PR for the entire Parent PBI instead of `per-sbi` PRs.
 - `--from=<phase>` / `--until=<phase>` — phase bounds (`P0`..`P9`).
@@ -20,10 +22,10 @@ Before entering each phase `P0`..`P9`, inspect `${PLUGIN_DATA}/gew-state.json` f
 
 ## Phases (GitHub-First Mapping)
 
-1. **P0 Discovery & PBI Setup:** Load settings (`github_context.py load-settings`). If given a brief, run `/kanche-gh-flow:issue-plan` (human review gate → creates Parent PBI + SBIs + adds to Project v2 `Todo`). If given `#<num>`, inspect via `/kanche-gh:issue-view`.
+1. **P0 Discovery & PBI Setup:** Load settings (`github_context.py load-settings`). Reject mutually exclusive `--pbi-only` + `--parent`. With `--pbi-only`, run `/kanche-gh-flow:issue-plan "<brief>" --pbi-only` (creating only the Parent PBI on Project v2 `Todo`), stop cleanly before P3 unless `--until=P1|P2` is set, and emit the Stage 2 handoff command (`#<pbi>`). With `--parent=<#num>` or `#<num>`, inspect via `/kanche-gh:issue-view`. Otherwise, run `/kanche-gh-flow:issue-plan "<brief>"` (human review gate → creates Parent PBI + SBIs + Project v2 `Todo`).
 2. **P1 Impact & Specs Loop (≤3x):** `@analyst` runs `/kanche-gew:design-grill` → `/kanche-gew:design-specs` ↔ `/kanche-gew:design-specs-review`. Store approved specs inside the Parent PBI body (`<!-- gew:specs:start -->...<!-- gew:specs:end -->`) via gated `/kanche-gh:issue-edit` (mirror to `.docs/` only in `hybrid` mode).
 3. **P2 Architecture & Decisions Loop (≤3x):** `@architect` runs `/kanche-gew:design-init` & `/kanche-gew:design-adr` ↔ `/kanche-gew:design-review`. Post/update living `<!-- gew:design -->` and `<!-- gew:decisions -->` comments on the Parent PBI (gated `/kanche-gh:issue-comment`).
-4. **P3 SBI Sub-Issue DAG:** Ensure all `Tier 0–3` SBI sub-issues exist with `--parent #<pbi>` and `--blocked-by` edges (via `/kanche-gh:issue-sub` / `/kanche-gh-flow:issue-plan`) and are on Project v2 (`Todo`).
+4. **P3 SBI Sub-Issue DAG:** When `--pbi-only` is set, stop here and print Stage 2 handoff (`/kanche-gh-flow:issue-plan --parent=#<pbi>` / `/kanche-gh-flow:flow-continue #<pbi> --from=P3`). Otherwise ensure all `t0`–`t3` SBI sub-issues exist with `--parent #<pbi>` and `--blocked-by` edges (via `/kanche-gh-flow:issue-plan --parent=#<pbi>` with `dedupe-sbis`, or `/kanche-gh:issue-sub`) and are on Project v2 (`Todo`).
 5. **P4–P5 Per-SBI Build & QA Loop (≤3x):** Start target or next unblocked SBI via `/kanche-gh-flow:issue-start` (dependency guard, assign `@me`, `In Progress`, worktree, env check). Implement via `/kanche-dev-qa:code-implement` → `/kanche-dev-qa:code-simplify` ↔ `/kanche-dev-qa:code-review` & `/kanche-dev-qa:qa-review`. Run `/kanche-governance:security-scan`, `/kanche-dev-qa:qa-validate`, and `/kanche-gh-flow:flow-verify` (secured headless Playwright saving gitignored evidence to `.docs/testing/issue-<num>/`; ≤3x `/kanche-dev-qa:debug-rca`).
 6. **P6 Deploy & PR Loop (≤3x):** Run `/kanche-gh-flow:issue-finish` (gated `<!-- gew:qa -->` comment, push, PR with `Closes #<sbi>` / `Part of #<pbi>`, Project `In Review`, `/kanche-gh:ci`, `/kanche-gh:pr-review` ↔ `/kanche-gh:pr-respond`).
 7. **P7–P9 Merge, Worktree Cleanup & Parent Rollup:** Gated `/kanche-gh:pr-merge` → SBI `Done` → gated worktree removal → Parent PBI `subIssuesSummary` rollup & close when all SBIs close. Optional `/kanche-gew:graph-sync` when running in hybrid mode.

@@ -11,6 +11,7 @@ description: Resume a GitHub-first P0-P9 workflow purely from GitHub Issue, Sub-
 
 - `<#num>` (positional, required) — Parent PBI or SBI issue number.
 - `--epic-branch` — continue using a single shared PBI branch.
+- `--from=<phase>` — optional phase override (e.g., `--from=P3` to jump directly to Stage 2 SBI decomposition on a `--pbi-only` PBI).
 - `--until=<phase>` — optional stop phase (`P0`..`P9`).
 
 ## Steps
@@ -22,7 +23,7 @@ description: Resume a GitHub-first P0-P9 workflow purely from GitHub Issue, Sub-
 2. **Infer Current Phase:**
    - **No `<!-- gew:specs:start -->` block in PBI body** → **P1** (Specs).
    - **Specs present, no `<!-- gew:design:start -->` comment** → **P2** (Architecture & Decisions).
-   - **Design present, `subIssuesSummary.total == 0`** → **P3** (Decompose into SBI Sub-Issues).
+   - **Design present, `subIssuesSummary.total == 0` (including `--pbi-only` handoff PBIs)** → **P3** (Decompose & attach deduplicated SBIs via `/kanche-gh-flow:issue-plan --parent=#<pbi>`; or skip straight here with `--from=P3`).
    - **Open SBIs remain, no open PR for active SBI** → **P4/P5** (Pick next unblocked SBI via `/kanche-gh-flow:issue-start --next --parent=<pbi>` and build/validate).
    - **Open PR exists for SBI** → **P6** (CI, PR review/respond, `/kanche-gh-flow:issue-finish`).
    - **All SBIs closed (`completed == total`), Parent PBI still OPEN** → **P9** (Rollup & close Parent PBI).
