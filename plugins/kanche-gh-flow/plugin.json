@@ -1,7 +1,7 @@
 {
   "name": "kanche-gh-flow",
   "displayName": "Kanche GitHub-First Flow (GEW v2)",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "GitHub-first Graph Engineering Workflow (GEW v2): two-stage Parent PBI (--pbi-only) & deduplicated Sub-Issue SBI (--parent) planning, Projects v2 automation, git worktree isolation, secured headless Playwright QA, dependency guards, and PR rollup (7 skills).",
   "logo": "assets/logo.svg",
   "homepage": "https://iamkanche.github.io/agy-plugins/",
