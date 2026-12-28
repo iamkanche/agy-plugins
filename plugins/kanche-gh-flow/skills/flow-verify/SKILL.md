@@ -32,8 +32,9 @@ description: Run secured headless Playwright verification covering all task case
      --config-json '{"base_url":"http://127.0.0.1:3000","headless":true,"cases":[...]}'
    ```
    - Enforces `headless: true`, ephemeral `browser.newContext()` per case, outbound host allowlist abort, remote `POST`/`PUT`/`PATCH`/`DELETE` block, hard per-case timeouts, and `console.error`/`pageerror` capture.
-4. **Execute Headless Playwright Suite:**
-   - Run `node ".docs/testing/issue-<num>/run_playwright.mjs"` (or existing `npx playwright test` with `CI=1` headless mode when configured). Never pass `--headed` or disable TLS verification.
+4. **Execute Headless Playwright Suite (or Record CLI/Unit Results):**
+   - For web/UI tasks: run `node ".docs/testing/issue-<num>/run_playwright.mjs"` (or existing `npx playwright test` with `CI=1` headless mode when configured). Never pass `--headed` or disable TLS verification.
+   - For non-UI/CLI-only tasks: write unit test & validator results directly into `.docs/testing/issue-<num>/raw-report.json` so every verified issue saves its evidence under `.docs/testing/issue-<num>/`.
    - If a login scenario saves `storageState`, pass it through `playwright_evidence.py mask-auth` so the raw file is stored at `0600` strictly under `.docs/testing/issue-<num>/auth/` and reports receive only `***REDACTED***` metadata.
 5. **Scrub & Finalize Evidence:**
    ```bash
