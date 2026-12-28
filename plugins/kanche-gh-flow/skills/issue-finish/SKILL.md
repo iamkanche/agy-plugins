@@ -20,7 +20,8 @@ description: Finish an SBI or PBI by posting QA evidence, opening a linked PR (C
    - Run `gh auth status` and `github_context.py load-settings --workspace .`.
    - Resolve `<num>` from argument or current branch name; fetch `gh issue view <num> [-R "$OWNER_REPO"] --json number,title,state,parent,subIssuesSummary,projectItems,url`.
 2. **Post Living QA Comment (Gated):**
-   - Compose verification summary (validators, tests, security scan, key concerns/decisions resolved) wrapped in `<!-- gew:qa:start -->...<!-- gew:qa:end -->` using `github_context.py upsert-section`.
+   - When `/kanche-gh-flow:flow-verify` ran, load the scrubbed `.docs/testing/issue-<num>/summary.md` (screenshots, traces, and `0600` login `storageState` stay strictly local in gitignored `.docs/testing/` — never upload raw cookies/tokens or screenshots automatically).
+   - Compose verification summary (validators, tests, security scan, Playwright evidence verdict, key concerns/decisions resolved) wrapped in `<!-- gew:qa:start -->...<!-- gew:qa:end -->` using `github_context.py upsert-section`.
    - Confirm via `default_api:ask_question` and post/edit comment via `/kanche-gh:issue-comment`.
 3. **Push & Open Linked PR (Gated):**
    - Push branch via `/kanche-git:push`.

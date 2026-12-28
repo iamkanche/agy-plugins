@@ -10,7 +10,7 @@
     "status_map": {
       "todo": "Todo",
       "in_progress": "In Progress",
-      "in_review": "In Review",
+      "in_review": "In Progress",
       "done": "Done"
     },
     "branch_strategy": "per-sbi",
@@ -20,6 +20,21 @@
       "command": "",
       "ports": [],
       "docker_compose": false
+    },
+    "testing": {
+      "evidence_dir": ".docs/testing",
+      "headless": true,
+      "allow_hosts": [
+        "127.0.0.1",
+        "localhost",
+        "::1"
+      ],
+      "block_remote_mutations": true,
+      "allow_masked_auth_state": true,
+      "timeout_ms": 30000,
+      "fail_on_console_error": true,
+      "capture_screenshots": "always",
+      "capture_trace": "retain-on-failure"
     }
   },
   "pr_polling": {

@@ -36,10 +36,21 @@ DEFAULT_SETTINGS: dict[str, Any] = {
             "ports": [],
             "docker_compose": False,
         },
+        "testing": {
+            "evidence_dir": ".docs/testing",
+            "headless": True,
+            "allow_hosts": ["127.0.0.1", "localhost", "::1"],
+            "block_remote_mutations": True,
+            "allow_masked_auth_state": True,
+            "timeout_ms": 30000,
+            "fail_on_console_error": True,
+            "capture_screenshots": "always",
+            "capture_trace": "retain-on-failure",
+        },
     },
 }
 
-TIER_LABEL_RE = re.compile(r"^tier-(\d+)$", re.IGNORECASE)
+TIER_LABEL_RE = re.compile(r"^(?:tier-|t)(\d+)$", re.IGNORECASE)
 
 
 def _utc_now() -> str:

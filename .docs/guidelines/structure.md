@@ -5,7 +5,7 @@
   - `kanche-governance/`: Fail-closed hooks (`hooks/`), MCP Control Plane (`bin/`, `ui/`), `AGENTS.md` + `4` rules, `3` agents, `6` skills (`v1.1.0`).
   - `kanche-git/`: `git-hard-rules.md`, `1` agent (`git-operator`), `13` skills.
   - `kanche-gh/`: `gh-hard-rules.md`, `2` agents (`gh-operator`, `devops`), PR, Issue/Sub-Issue, Projects v2, CI, and release-notes skills (`30` in v1.1.0).
-  - `kanche-gh-flow/`: `gh-flow-rules.md`, `scripts/github_context.py`, `6` GitHub-first GEW v2 skills (`flow-run`, `flow-continue`, `issue-plan`, `issue-start`, `issue-finish`, `board-status`).
+  - `kanche-gh-flow/`: `gh-flow-rules.md`, `scripts/{github_context,playwright_evidence}.py`, `7` GitHub-first GEW v2 skills (`flow-run`, `flow-continue`, `flow-verify`, `issue-plan`, `issue-start`, `issue-finish`, `board-status`).
   - `kanche-gew/`: `loop-engineering.md`, `6` agents, `18` local-first GEW skills (`graph-*`, `design-*`, `planner-*`, `scrum-pbi-create`, `api-contract`, `team-swarm`, `ui-design-stitch`).
   - `kanche-dev-qa/`: `9` agents, `10` skills (`code-*`, `db-migrate`, `debug-rca`, `perf-benchmark`, `qa-*`, `test-data`).
   - `kanche-sre-cloud/`: `2` agents, `2` skills (`incident-response`, `iac-review`).

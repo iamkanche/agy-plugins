@@ -1,5 +1,13 @@
 # Changelog
 
+## v1.3.0 — Secured Headless Playwright Verification (`kanche-gh-flow` `v1.1.0`)
+
+### Added
+- **`/kanche-gh-flow:flow-verify` (`6` → `7` skills; suite total `85` → `86`):** Strict headless Playwright automation wired into `flow-run` P5 and `issue-finish`, saving evidence under gitignored `.docs/testing/issue-<num>/`.
+- **`plugins/kanche-gh-flow/scripts/playwright_evidence.py`:** Zero-dep stdlib runner generator & evidence scrubber (`is_testing_dir_gitignored`, `validate_request_policy` host allowlist + remote mutation block, `save_masked_auth_state` `0600` fail-closed gitignore gate with `***REDACTED***` manifest, `finalize_evidence_report`).
+- **Short Tier Labels (`t0..t3`):** Updated `TIER_LABEL_RE` in `github_context.py` to support both `t0..t3` and `tier-0..3`.
+- **Tests:** Added `tests/test_playwright_evidence.py` and extended `tests/test_github_context.py`.
+
 ## v1.2.0 — `kanche-gh-flow` GitHub-First Orchestrator (GEW v2)
 
 ### Added
